@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<!-- saved from url=(0052)file:///C:/Users/Teuber/Downloads/teuber_ems_v3.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teuber ICS — Employee Management System v3</title>
+<link href="./Teuber ICS — Employee Management System v3_files/css2" rel="stylesheet">
+<style>
+:root {
+  /* ── Brand ── */
+  --red:#C0111F; --red-d:#8B0D16; --red-b:#E8192A; --red-glow:rgba(192,17,31,.12);
+  --accent:#2563EB; --acc-glow:rgba(37,99,235,.10);
+  --gold:#B8860B; --green:#16A34A; --orange:#D97706; --purple:#7C3AED;
+
+  /* ── Light theme backgrounds ── */
+  --bg:#F0F4F8;
+  --bg-2:#FFFFFF;
+  --bg-3:#E8EFF6;
+  --bg-card:#FFFFFF;
+  --border:#D1DCE8;
+  --border-strong:#B8C8D8;
+
+  /* ── Text ── */
+  --t1:#1A2332;
+  --t2:#4A5568;
+  --t3:#7E8FA6;
+  --t4:#A0AEC0;
+
+  /* ── Panel/header ── */
+  --hdr-bg:#1A2332;
+  --hdr-border:#C0111F;
+
+  /* ── Fonts ── */
+  --font-h:'Rajdhani',sans-serif;
+  --font-b:'Exo 2',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+
+  /* ── Shadows ── */
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.13),0 4px 8px rgba(0,0,0,.06);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;}
+
+/* ── PAGES ── */
+.page{display:none;position:relative;z-index:1;min-height:100vh;animation:fadeUp .3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HEADER ── */
+.hdr{background:var(--hdr-bg);border-bottom:3px solid var(--red);padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+.hdr-brand{display:flex;align-items:center;gap:14px;padding:11px 0;}
+.logo-box{width:54px;height:54px;border-radius:6px;overflow:hidden;border:2px solid var(--red);background:#000;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.logo-box svg{width:38px;height:38px;}
+.logo-txt h1{font-family:var(--font-h);font-size:17px;font-weight:700;letter-spacing:2.5px;color:#FFFFFF;text-transform:uppercase;}
+.logo-txt p{font-family:var(--font-m);font-size:9px;color:#8A9BBF;letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.hdr-nav{display:flex;gap:4px;}
+.nav-btn{font-family:var(--font-h);font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#8A9BBF;cursor:pointer;border-radius:4px;transition:.2s;display:flex;align-items:center;gap:5px;}
+.nav-btn:hover,.nav-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+.hdr-meta{display:flex;align-items:center;gap:10px;}
+.sys-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;font-family:var(--font-m);font-size:10px;color:#8A9BBF;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-add{font-family:var(--font-h);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:8px 18px;background:var(--red);border:none;border-radius:4px;color:#fff;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px;}
+.btn-add:hover{background:var(--red-b);}
+
+/* ── LAYOUT ── */
+.wrap{padding:24px 28px;}
+
+/* ── SECTION TITLE ── */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.sec-bar{width:4px;height:20px;background:var(--red);border-radius:2px;flex-shrink:0;}
+.sec-head h2{font-family:var(--font-h);font-size:13px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--t1);}
+.sec-head .count{font-family:var(--font-m);font-size:10px;color:var(--t3);margin-left:auto;background:var(--bg-3);padding:3px 10px;border-radius:20px;border:1px solid var(--border);}
+
+/* ── PANEL ── */
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red) 0%,transparent 60%);}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px;}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;transition:.2s;box-shadow:var(--shadow-sm);}
+.stat:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.stat-ico{font-size:20px;margin-bottom:5px;}
+.stat-v{font-family:var(--font-h);font-size:32px;font-weight:700;color:var(--t1);line-height:1;}
+.stat-l{font-size:10px;color:var(--t3);letter-spacing:1.2px;text-transform:uppercase;margin-top:3px;}
+.stat-accent{border-color:var(--red);box-shadow:0 0 0 3px var(--red-glow),var(--shadow-sm);}
+
+/* ── SEARCH ROW ── */
+.search-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;margin-bottom:16px;align-items:end;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-family:var(--font-m);font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;}
+.field-wrap{position:relative;}
+.field-wrap .fi{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px;pointer-events:none;}
+.inp{width:100%;padding:9px 12px 9px 34px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--t1);font-family:var(--font-b);font-size:13px;outline:none;transition:.2s;}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc-glow);}
+.inp::placeholder{color:var(--t4);}
+.btn-p{font-family:var(--font-h);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:9px 18px;background:var(--red);border:none;border-radius:6px;color:#fff;cursor:pointer;transition:.2s;white-space:nowrap;}
+.btn-p:hover{background:var(--red-b);}
+.btn-s{font-family:var(--font-h);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--t2);cursor:pointer;transition:.2s;}
+.btn-s:hover{border-color:var(--accent);color:var(--t1);}
+.btn-icon{padding:8px 12px;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:.2s;color:var(--t2);font-size:14px;display:flex;align-items:center;gap:5px;font-family:var(--font-h);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);}
+.btn-icon.danger:hover{border-color:var(--red);color:var(--red);}
+.btn-icon.success{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.3);color:var(--green);}
+.btn-icon.success:hover{background:rgba(22,163,74,.15);}
+
+/* ── EMPLOYEE TABLE ── */
+.emp-table{width:100%;border-collapse:collapse;}
+.emp-table th{font-family:var(--font-m);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);padding:9px 12px;border-bottom:2px solid var(--border);text-align:left;background:var(--bg);}
+.emp-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+.emp-table tr:hover td{background:var(--bg-3);cursor:pointer;}
+.emp-table tr:last-child td{border-bottom:none;}
+.emp-name{font-weight:600;color:var(--t1);display:flex;align-items:center;gap:9px;}
+.emp-avatar{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,var(--red-d),#4A5568);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.emp-iqama{font-family:var(--font-m);font-size:11px;color:var(--t2);}
+.role-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-family:var(--font-m);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.role-blaster{background:rgba(192,17,31,.08);color:var(--red-d);border:1px solid rgba(192,17,31,.2);}
+.role-painter{background:rgba(37,99,235,.08);color:#1D4ED8;border:1px solid rgba(37,99,235,.2);}
+.role-helper{background:rgba(124,58,237,.08);color:#6D28D9;border:1px solid rgba(124,58,237,.2);}
+.role-supervisor{background:rgba(184,134,11,.08);color:#92400E;border:1px solid rgba(184,134,11,.2);}
+.role-qc{background:rgba(22,163,74,.08);color:#15803D;border:1px solid rgba(22,163,74,.2);}
+.role-coordinator{background:rgba(217,119,6,.08);color:#B45309;border:1px solid rgba(217,119,6,.2);}
+.status-active{color:var(--green);font-size:11px;display:flex;align-items:center;gap:5px;font-family:var(--font-m);}
+.status-active::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:block;}
+.status-inactive{color:var(--t3);font-size:11px;font-family:var(--font-m);}
+.site-tag{font-family:var(--font-m);font-size:11px;color:var(--accent);background:var(--acc-glow);padding:2px 8px;border-radius:3px;border:1px solid rgba(37,99,235,.15);}
+.link-btn{font-family:var(--font-m);font-size:10px;color:var(--red);text-decoration:none;cursor:pointer;letter-spacing:.5px;transition:.15s;border:none;background:none;padding:4px 8px;border:1px solid rgba(192,17,31,.2);border-radius:4px;}
+.link-btn:hover{background:var(--red-glow);color:var(--red-d);}
+
+/* ── PROJECT CARDS ── */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:22px;}
+.proj-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.proj-card::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--red),var(--red-d));}
+.proj-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.proj-code{font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--t1);letter-spacing:1.5px;margin-bottom:3px;}
+.proj-name{font-size:12px;color:var(--t2);margin-bottom:10px;}
+.proj-meta{display:flex;justify-content:space-between;align-items:center;}
+.proj-crew{font-family:var(--font-m);font-size:11px;color:var(--gold);}
+.proj-status{font-size:10px;padding:3px 9px;border-radius:10px;font-family:var(--font-m);font-weight:600;}
+.ps-active{background:rgba(22,163,74,.1);color:var(--green);border:1px solid rgba(22,163,74,.25);}
+.ps-hold{background:rgba(217,119,6,.1);color:var(--orange);border:1px solid rgba(217,119,6,.25);}
+.ps-start{background:rgba(37,99,235,.1);color:var(--accent);border:1px solid rgba(37,99,235,.25);}
+.ps-duly{background:rgba(124,58,237,.1);color:var(--purple);border:1px solid rgba(124,58,237,.25);}
+.ps-finished{background:rgba(22,163,74,.1);color:var(--green);border:1px solid rgba(22,163,74,.25);}
+
+/* ── PROFILE PAGE ── */
+.profile-back{display:flex;align-items:center;gap:7px;margin-bottom:18px;cursor:pointer;font-family:var(--font-m);font-size:11px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;transition:.2s;width:fit-content;}
+.profile-back:hover{color:var(--red);}
+.profile-back svg{width:14px;height:14px;}
+.profile-layout{display:grid;grid-template-columns:290px 1fr;gap:18px;}
+.prof-left{display:flex;flex-direction:column;gap:14px;}
+.prof-photo-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.prof-photo-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),transparent);}
+.prof-photo-placeholder{width:110px;height:110px;border-radius:8px;background:linear-gradient(135deg,var(--red-d),#4A5568);border:3px solid var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:38px;font-weight:700;color:#fff;}
+.prof-name{font-family:var(--font-h);font-size:19px;font-weight:700;letter-spacing:1px;text-align:center;color:var(--t1);}
+.prof-id{font-family:var(--font-m);font-size:11px;color:var(--t3);text-align:center;}
+.prof-right{display:flex;flex-direction:column;gap:14px;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.info-item{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}
+.info-label{font-family:var(--font-m);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
+.info-val{font-size:13px;font-weight:600;color:var(--t1);}
+.info-val.mono{font-family:var(--font-m);}
+.info-val.exp-ok{color:var(--green);}
+.info-val.exp-warn{color:var(--orange);}
+.info-val.exp-bad{color:var(--red);}
+
+/* ── APPROVAL TABLE ── */
+.appr-table{width:100%;border-collapse:collapse;}
+.appr-table th{font-family:var(--font-m);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);padding:8px 12px;border-bottom:2px solid var(--border);text-align:left;background:var(--bg);}
+.appr-table td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.appr-table tr:last-child td{border-bottom:none;}
+.appr-org{font-family:var(--font-h);font-size:14px;font-weight:600;color:var(--t1);}
+.appr-yes{color:var(--green);font-family:var(--font-m);font-size:11px;}
+.appr-no{color:var(--t3);font-family:var(--font-m);font-size:11px;}
+.appr-pending{color:var(--orange);font-family:var(--font-m);font-size:11px;}
+.appr-num{font-family:var(--font-m);font-size:11px;color:var(--accent);background:var(--acc-glow);padding:2px 8px;border-radius:3px;border:1px solid rgba(37,99,235,.2);}
+
+/* ── MEDICAL GRID ── */
+.med-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.med-item{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:11px;}
+.med-label{font-family:var(--font-m);font-size:9px;letter-spacing:1px;color:var(--t3);text-transform:uppercase;margin-bottom:4px;}
+.med-val{font-size:13px;font-weight:600;}
+.med-ok{color:var(--green);}
+.med-no{color:var(--red);}
+.med-na{color:var(--t3);}
+
+/* ── PROJECT DETAIL ── */
+.proj-detail-header{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:22px 26px;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.proj-detail-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--red-d),transparent);}
+.pdh-code{font-family:var(--font-h);font-size:32px;font-weight:700;color:var(--t1);letter-spacing:2px;}
+.pdh-name{font-size:14px;color:var(--t2);margin-top:3px;}
+.pdh-right{display:flex;gap:18px;}
+.pdh-stat-v{font-family:var(--font-h);font-size:26px;font-weight:700;color:var(--t1);}
+.pdh-stat-l{font-family:var(--font-m);font-size:9px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{background:var(--bg-3);border-radius:999px;height:10px;overflow:hidden;margin-top:6px;}
+.progress-bar{height:100%;border-radius:999px;transition:width .4s ease;background:linear-gradient(90deg,var(--red),var(--accent));}
+.progress-label{font-family:var(--font-m);font-size:12px;color:var(--t1);font-weight:600;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,20,30,.55);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;width:820px;max-width:95vw;max-height:92vh;overflow-y:auto;position:relative;animation:fadeUp .25s ease;box-shadow:var(--shadow-lg);}
+.modal-sm{width:520px;}
+.modal-head{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg-card);z-index:10;}
+.modal-head h3{font-family:var(--font-h);font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t1);}
+.modal-close{background:none;border:1px solid var(--border);border-radius:6px;color:var(--t2);cursor:pointer;padding:5px 10px;font-size:16px;transition:.2s;}
+.modal-close:hover{border-color:var(--red);color:var(--red);}
+.modal-body{padding:22px 24px;}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.form-grid.cols3{grid-template-columns:repeat(3,1fr);}
+.form-grid.cols1{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.span2{grid-column:span 2;}
+.form-group.span3{grid-column:span 3;}
+.form-label{font-family:var(--font-m);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);}
+.form-inp{padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--t1);font-family:var(--font-b);font-size:13px;outline:none;transition:.2s;width:100%;}
+.form-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc-glow);}
+.form-inp::placeholder{color:var(--t4);}
+select.form-inp{cursor:pointer;}
+.form-section-title{font-family:var(--font-h);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t1);border-bottom:1px solid var(--border);padding-bottom:7px;margin:8px 0 2px;grid-column:1/-1;display:flex;align-items:center;gap:8px;}
+.form-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
+.appr-row-form{display:grid;grid-template-columns:150px 80px 1fr;gap:8px;align-items:end;}
+.appr-rows{display:flex;flex-direction:column;gap:5px;grid-column:1/-1;}
+
+/* ── TECHNICAL/OPERATIONAL SECTIONS ── */
+.tech-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.tech-item{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:14px;}
+.tech-label{font-family:var(--font-m);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:5px;}
+.tech-val{font-size:13px;font-weight:600;color:var(--t1);}
+
+/* ── SUMMARY CARD ── */
+.summary-section{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:16px;}
+.summary-title{font-family:var(--font-h);font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t1);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.consumable-table{width:100%;border-collapse:collapse;}
+.consumable-table th{font-family:var(--font-m);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg-card);}
+.consumable-table td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--t1);}
+.consumable-table tr:last-child td{border-bottom:none;}
+.doc-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;margin-bottom:6px;}
+.doc-name{font-size:13px;font-weight:500;color:var(--t1);}
+.doc-date{font-family:var(--font-m);font-size:11px;color:var(--t3);}
+
+/* ── CREW MANAGEMENT ── */
+.crew-action-row{display:flex;gap:8px;margin-bottom:14px;}
+
+/* ── MISC ── */
+.divider{height:1px;background:var(--border);margin:6px 0;}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:4px;font-family:var(--font-m);font-size:10px;}
+.no-data{text-align:center;padding:36px;color:var(--t3);font-family:var(--font-m);font-size:13px;}
+.alert-exp{background:rgba(217,119,6,.06);border:1px solid rgba(217,119,6,.2);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--orange);display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.section-edit-btn{margin-left:auto;padding:4px 12px;font-family:var(--font-h);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--t2);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:5px;}
+.section-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
+.pdf-btn{padding:7px 15px;font-family:var(--font-h);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:var(--accent);border:none;border-radius:6px;color:#fff;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px;}
+.pdf-btn:hover{background:#1D4ED8;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg-3);}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--red);}
+
+/* ── TABS ── */
+.tab-row{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;}
+.tab-btn{font-family:var(--font-h);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;color:var(--t3);transition:.2s;}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── STATUS BADGE ── */
+.status-badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-family:var(--font-m);font-size:11px;font-weight:600;}
+
+/* responsive */
+@media(max-width:900px){
+  .stats-row{grid-template-columns:repeat(3,1fr);}
+  .profile-layout{grid-template-columns:1fr;}
+  .search-row{grid-template-columns:1fr 1fr;}
+  .info-grid{grid-template-columns:1fr 1fr;}
+  .med-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="logo-box">
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" fill="#000"></rect>
+        <text x="40" y="50" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#C0111F" text-anchor="middle">T</text>
+        <text x="40" y="68" font-family="Arial,sans-serif" font-size="9" fill="#888" text-anchor="middle" letter-spacing="2">TEUBER</text>
+      </svg>
+    </div>
+    <div class="logo-txt">
+      <h1>Teuber Industrial Coating Services</h1>
+      <p>Employee Management System &nbsp;|&nbsp; v3.0.2025</p>
+    </div>
+  </div>
+  <div class="hdr-nav">
+    <button class="nav-btn" id="navDash" onclick="showPage(&#39;dashboard&#39;)">⊞ Dashboard</button>
+    <button class="nav-btn active" id="navProject" onclick="showPage(&#39;project&#39;)" style="">◈ Project View</button>
+    <button class="nav-btn" id="navProfile" onclick="showPage(&#39;profile&#39;)" style="display: none;">◉ Profile</button>
+  </div>
+  <div class="hdr-meta">
+    <div class="sys-pill"><div class="dot"></div> SYSTEM ONLINE</div>
+    <button class="btn-add" onclick="openAddEmployee()">+ Add Employee</button>
+  </div>
+</header>
+
+<!-- ══════════════ PAGE: DASHBOARD ══════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="wrap">
+    <div class="stats-row" id="statsRow">
+    <div class="stat stat-accent"><div class="stat-ico">👷</div><div class="stat-v">6</div><div class="stat-l">Total Employees</div></div>
+    <div class="stat"><div class="stat-ico">✅</div><div class="stat-v">6</div><div class="stat-l">Active</div></div>
+    <div class="stat"><div class="stat-ico">🏗️</div><div class="stat-v">4</div><div class="stat-l">Projects</div></div>
+    <div class="stat"><div class="stat-ico">🎯</div><div class="stat-v">6</div><div class="stat-l">Roles</div></div>
+    <div class="stat"><div class="stat-ico">⚠️</div><div class="stat-v" style="color:var(--orange)">0</div><div class="stat-l">Iqama Expiring &lt;90d</div></div>
+  </div>
+
+    <!-- Project Codes -->
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <h2>Project Codes</h2>
+        <button class="btn-s" style="margin-left:12px;padding:5px 12px;font-size:11px;" onclick="openAddProject()">+ Add Project</button>
+        <span class="count" id="projCount">4 projects</span>
+      </div>
+      <div class="proj-grid" id="projGrid"><div class="proj-card" onclick="openProject(&#39;p1&#39;)">
+      <div class="proj-code">TCS-2025-AR01</div>
+      <div class="proj-name">Aramco Pipeline Rehabilitation · Saudi Aramco</div>
+      <div style="margin:8px 0 4px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-family:var(--font-m);font-size:10px;color:var(--t3);">PROGRESS</span>
+          <span style="font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--t1);">65%</span>
+        </div>
+        <div class="progress-wrap" style="height:6px;"><div class="progress-bar" style="width:65%"></div></div>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-crew">👷 2 crew</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="proj-status ps-active">Active</div>
+          <button class="btn-icon" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();openEditProject(&#39;p1&#39;)">✏</button>
+        </div>
+      </div>
+    </div><div class="proj-card" onclick="openProject(&#39;p2&#39;)">
+      <div class="proj-code">TCS-2025-KP02</div>
+      <div class="proj-name">KPIL Storage Tank Coating · KPIL</div>
+      <div style="margin:8px 0 4px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-family:var(--font-m);font-size:10px;color:var(--t3);">PROGRESS</span>
+          <span style="font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--t1);">40%</span>
+        </div>
+        <div class="progress-wrap" style="height:6px;"><div class="progress-bar" style="width:40%"></div></div>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-crew">👷 2 crew</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="proj-status ps-active">Active</div>
+          <button class="btn-icon" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();openEditProject(&#39;p2&#39;)">✏</button>
+        </div>
+      </div>
+    </div><div class="proj-card" onclick="openProject(&#39;p3&#39;)">
+      <div class="proj-code">TCS-2025-DX03</div>
+      <div class="proj-name">Dynex Structural Coating · Dynex</div>
+      <div style="margin:8px 0 4px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-family:var(--font-m);font-size:10px;color:var(--t3);">PROGRESS</span>
+          <span style="font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--t1);">15%</span>
+        </div>
+        <div class="progress-wrap" style="height:6px;"><div class="progress-bar" style="width:15%"></div></div>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-crew">👷 1 crew</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="proj-status ps-hold">Hold</div>
+          <button class="btn-icon" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();openEditProject(&#39;p3&#39;)">✏</button>
+        </div>
+      </div>
+    </div><div class="proj-card" onclick="openProject(&#39;p4&#39;)">
+      <div class="proj-code">TCS-2025-LT04</div>
+      <div class="proj-name">L&amp;T Offshore Platform · L&amp;T</div>
+      <div style="margin:8px 0 4px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-family:var(--font-m);font-size:10px;color:var(--t3);">PROGRESS</span>
+          <span style="font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--t1);">100%</span>
+        </div>
+        <div class="progress-wrap" style="height:6px;"><div class="progress-bar" style="width:100%"></div></div>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-crew">👷 1 crew</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="proj-status ps-finished">Finished</div>
+          <button class="btn-icon" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();openEditProject(&#39;p4&#39;)">✏</button>
+        </div>
+      </div>
+    </div></div>
+    </div>
+
+    <!-- Employee Directory -->
+    <div class="panel">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <h2>Employee Directory</h2>
+        <span class="count" id="empCount">6 employees</span>
+      </div>
+      <div class="search-row">
+        <div class="field">
+          <label>Search by Name</label>
+          <div class="field-wrap">
+            <span class="fi">🔍</span>
+            <input class="inp" id="searchName" placeholder="Employee name…" oninput="filterTable()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Search by Iqama No.</label>
+          <div class="field-wrap">
+            <span class="fi">🪪</span>
+            <input class="inp" id="searchIqama" placeholder="Iqama number…" oninput="filterTable()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Role Filter</label>
+          <select class="inp" id="filterRole" onchange="filterTable()" style="padding-left:12px;">
+            <option value="">All Roles</option>
+            <option>Blaster</option><option>Painter</option><option>Helper</option>
+            <option>Supervisor</option><option>QC</option><option>Coordinator</option>
+          </select>
+        </div>
+        <button class="btn-s" onclick="clearFilters()">Clear</button>
+      </div>
+      <table class="emp-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Employee</th><th>Iqama No.</th><th>Employee ID</th>
+            <th>Role</th><th>Project</th><th>Current Site</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="empTableBody"><tr onclick="openProfile(&#39;e1&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">01</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">MA</div>Mohammed Al-Rashidi</div></td>
+      <td><span class="emp-iqama">2456789012</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1001</span></td>
+      <td><span class="role-badge role-supervisor">Supervisor</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-AR01</span></td>
+      <td><span class="site-tag">PR-05</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e1&#39;)">VIEW →</button></td>
+    </tr><tr onclick="openProfile(&#39;e2&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">02</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">RK</div>Rajesh Kumar</div></td>
+      <td><span class="emp-iqama">2567890123</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1002</span></td>
+      <td><span class="role-badge role-blaster">Blaster</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-AR01</span></td>
+      <td><span class="site-tag">PR-05</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e2&#39;)">VIEW →</button></td>
+    </tr><tr onclick="openProfile(&#39;e3&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">03</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">SP</div>Suresh Patel</div></td>
+      <td><span class="emp-iqama">2678901234</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1003</span></td>
+      <td><span class="role-badge role-painter">Painter</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-KP02</span></td>
+      <td><span class="site-tag">PR-12</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e3&#39;)">VIEW →</button></td>
+    </tr><tr onclick="openProfile(&#39;e4&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">04</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">KM</div>Khalid Mansoor</div></td>
+      <td><span class="emp-iqama">2789012345</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1004</span></td>
+      <td><span class="role-badge role-qc">QC</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-KP02</span></td>
+      <td><span class="site-tag">PR-12</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e4&#39;)">VIEW →</button></td>
+    </tr><tr onclick="openProfile(&#39;e5&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">05</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">RS</div>Ravi Shankar</div></td>
+      <td><span class="emp-iqama">2890123456</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1005</span></td>
+      <td><span class="role-badge role-helper">Helper</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-DX03</span></td>
+      <td><span class="site-tag">PR-22</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e5&#39;)">VIEW →</button></td>
+    </tr><tr onclick="openProfile(&#39;e6&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">06</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">FA</div>Fatima Al-Zahrawi</div></td>
+      <td><span class="emp-iqama">2901234567</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1006</span></td>
+      <td><span class="role-badge role-coordinator">Coordinator</span></td>
+      <td><span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">TCS-2025-LT04</span></td>
+      <td><span class="site-tag">PR-03</span></td>
+      <td><div class="status-active">Active</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e6&#39;)">VIEW →</button></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: EMPLOYEE PROFILE ══════════════ -->
+<div class="page" id="page-profile">
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="profile-back" onclick="showPage(&#39;dashboard&#39;)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"></path></svg>
+        Back to Directory
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="pdf-btn" onclick="exportProfilePDF()">📄 Share as PDF</button>
+        <button class="btn-s" onclick="openEditProfile()">✏ Edit Profile</button>
+      </div>
+    </div>
+
+    <div class="profile-layout">
+      <!-- LEFT -->
+      <div class="prof-left">
+        <div class="prof-photo-card" id="profPhotoCard">
+          <div class="prof-photo-placeholder" id="profPhotoPlaceholder">MA</div>
+          <div class="prof-name" id="profName">Mohammed Al-Rashidi</div>
+          <div id="profRoleBadge"><span class="role-badge role-supervisor">Supervisor</span></div>
+          <div class="prof-id" id="profId">EMP ID: TCS-1001</div>
+          <div class="divider" style="width:100%;"></div>
+          <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="info-item">
+              <div class="info-label">Nationality</div>
+              <div class="info-val" id="profNat">Saudi</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Contact</div>
+              <div class="info-val mono" id="profPhone">+966 50 123 4567</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="sec-head" style="margin-bottom:12px;">
+            <div class="sec-bar"></div>
+            <h2>Iqama &amp; Documents</h2>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div class="info-item"><div class="info-label">Iqama Number</div><div class="info-val mono" id="profIqNum">2456789012</div></div>
+            <div class="info-item"><div class="info-label">Iqama Expiry</div><div class="info-val mono" id="profIqExp"><span class="exp-ok" style="font-family:var(--font-m);font-size:12px;">2026-08-15</span></div></div>
+            <div class="info-item"><div class="info-label">Passport Number</div><div class="info-val mono" id="profPassport">A12345678</div></div>
+            <div class="info-item"><div class="info-label">Passport Expiry</div><div class="info-val mono" id="profPassExp"><span class="exp-ok" style="font-family:var(--font-m);font-size:12px;">2027-03-20</span></div></div>
+          </div>
+        </div>
+
+        <div class="panel" id="profSitePanel">
+          <div class="sec-head" style="margin-bottom:12px;">
+            <div class="sec-bar"></div>
+            <h2>Current Deployment</h2>
+          </div>
+          <div class="info-item" style="margin-bottom:7px;"><div class="info-label">Project Code</div><div class="info-val" id="profProjCode">TCS-2025-AR01</div></div>
+          <div class="info-item" style="margin-bottom:7px;"><div class="info-label">Site / PR Number</div><div class="info-val" id="profSite">PR-05</div></div>
+          <div class="info-item"><div class="info-label">Under Supervisor</div><div class="info-val" id="profSupervisor">Ahmed Hassan</div></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="prof-right">
+        <!-- Tabs -->
+        <div class="panel" style="padding-bottom:16px;">
+          <div class="tab-row">
+            <button class="tab-btn" onclick="switchTab(&#39;personal&#39;)">Personal &amp; Employment</button>
+            <button class="tab-btn active" onclick="switchTab(&#39;approvals&#39;)">Approvals</button>
+            <button class="tab-btn" onclick="switchTab(&#39;medical&#39;)">Medical</button>
+            <button class="tab-btn" onclick="switchTab(&#39;technical&#39;)">Technical</button>
+            <button class="tab-btn" onclick="switchTab(&#39;operational&#39;)">Operational</button>
+          </div>
+
+          <!-- Tab: Personal -->
+          <div class="tab-pane" id="tab-personal">
+            <div class="info-grid">
+              <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-val mono" id="profDOB">1985-04-10</div></div>
+              <div class="info-item"><div class="info-label">Join Date</div><div class="info-val mono" id="profJoin">2019-01-15</div></div>
+              <div class="info-item"><div class="info-label">Department</div><div class="info-val" id="profDept">Coating</div></div>
+              <div class="info-item"><div class="info-label">Trade / Specialization</div><div class="info-val" id="profTrade">Surface Preparation</div></div>
+              <div class="info-item"><div class="info-label">Experience (Years)</div><div class="info-val" id="profExp">15 yrs</div></div>
+              <div class="info-item"><div class="info-label">Contract Type</div><div class="info-val" id="profContract">Permanent</div></div>
+            </div>
+          </div>
+
+          <!-- Tab: Approvals -->
+          <div class="tab-pane active" id="tab-approvals">
+            <table class="appr-table">
+              <thead>
+                <tr>
+                  <th>Organization</th><th>Status</th><th>JCC Required</th>
+                  <th>Approval / JCC No.</th><th>Expiry</th><th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="apprTableBody">
+    <tr>
+      <td><div class="appr-org">Third Party</div></td>
+      <td><span class="appr-yes">✓ Approved</span></td>
+      <td><span class="appr-yes">Yes</span></td>
+      <td><span class="appr-num">JCC-2025-001</span> <span class="appr-num">TP-SV-001</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">2026-06-30</span></td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">JCC</div></td>
+      <td><span class="appr-yes">✓ Approved</span></td>
+      <td><span style="color:var(--t4);font-size:11px">N/A</span></td>
+      <td><span class="appr-num">JCC-2025-001</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">2026-05-10</span></td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">Aramco</div></td>
+      <td><span class="appr-yes">✓ Approved</span></td>
+      <td><span class="appr-yes">Yes</span></td>
+      <td><span class="appr-num">JCC-2025-001</span> <span class="appr-num">AR-4521</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">2025-12-31</span></td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">KPIL</div></td>
+      <td><span class="appr-yes">✓ Approved</span></td>
+      <td><span class="appr-no">No</span></td>
+      <td><span class="appr-num">KP-109</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">2026-01-15</span></td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">Dynex</div></td>
+      <td><span class="appr-no">✗ Not Approved</span></td>
+      <td><span class="appr-no">No</span></td>
+      <td>—</td>
+      <td>—</td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">L&amp;T</div></td>
+      <td><span class="appr-yes">✓ Approved</span></td>
+      <td><span class="appr-yes">Yes</span></td>
+      <td><span class="appr-num">JCC-2025-002</span> <span class="appr-num">LT-0032</span></td>
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">2026-03-01</span></td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr>
+    <tr>
+      <td><div class="appr-org">Other</div></td>
+      <td><span class="appr-no">✗ Not Approved</span></td>
+      <td><span class="appr-no">No</span></td>
+      <td>—</td>
+      <td>—</td>
+      <td style="font-size:11px;color:var(--t3)">—</td>
+    </tr></tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Medical -->
+          <div class="tab-pane" id="tab-medical">
+            <div class="med-grid" id="medGrid">
+    <div class="med-item"><div class="med-label">Blood Group</div><div class="med-val" style="color:var(--red);font-size:18px;font-family:var(--font-h)">B+</div></div>
+    <div class="med-item"><div class="med-label">Fitness Date</div><div class="med-val" style="font-family:var(--font-m);font-size:12px;color:var(--t2)">2024-11-01</div></div>
+    <div class="med-item"><div class="med-label">Medical Expiry</div><div class="med-val"><span class="exp-bad" style="font-family:var(--font-m);font-size:12px;">2025-11-01 ✕</span></div></div>
+    <div class="med-item"><div class="med-label">OSHAD / Safety</div><div class="med-val med-ok">Valid</div></div>
+    <div class="med-item"><div class="med-label">H2S Training</div><div class="med-val med-ok">Valid</div></div>
+    <div class="med-item"><div class="med-label">First Aid</div><div class="med-val med-ok">Valid</div></div>
+    <div class="med-item"><div class="med-label">Confined Space</div><div class="med-val med-ok">Certified</div></div>
+    <div class="med-item"><div class="med-label">Remarks</div><div class="med-val med-na" style="font-size:12px">No known allergies</div></div>
+  </div>
+          </div>
+
+          <!-- Tab: Technical -->
+          <div class="tab-pane" id="tab-technical">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+              <button class="section-edit-btn" onclick="openEditTechnical()">✏ Edit Technical</button>
+            </div>
+            <div class="tech-grid" id="techGrid">
+      <div class="tech-item"><div class="tech-label">BGAS Grade</div><div class="tech-val">BGAS Grade 2</div></div>
+      <div class="tech-item"><div class="tech-label">ISO 8504</div><div class="tech-val">Competent</div></div>
+      <div class="tech-item"><div class="tech-label">Sa2.5</div><div class="tech-val">Qualified</div></div>
+      <div class="tech-item"><div class="tech-label">Airless Spray</div><div class="tech-val">Certified</div></div>
+      <div class="tech-item"><div class="tech-label">DFT Gauge</div><div class="tech-val">Competent</div></div>
+      <div class="tech-item"><div class="tech-label">Mix Ratio</div><div class="tech-val">Competent</div></div>
+      <div class="tech-item"><div class="tech-label">PPE Compliance</div><div class="tech-val">Full Compliance</div></div>
+      <div class="tech-item"><div class="tech-label">MSDS Awareness</div><div class="tech-val">Aware</div></div>
+      <div class="tech-item"><div class="tech-label">Env. Awareness</div><div class="tech-val">Trained</div></div>
+      <div class="tech-item"><div class="tech-label">Remarks</div><div class="tech-val">Senior blasting supervisor</div></div></div>
+          </div>
+
+          <!-- Tab: Operational -->
+          <div class="tab-pane" id="tab-operational">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+              <button class="section-edit-btn" onclick="openEditOperational()">✏ Edit Operational</button>
+            </div>
+            <div id="operationalGrid"><div class="tech-grid">
+      <div class="tech-item"><div class="tech-label">Daily Output</div><div class="tech-val">120 m²/day</div></div>
+      <div class="tech-item"><div class="tech-label">Productivity</div><div class="tech-val">Excellent</div></div>
+      <div class="tech-item"><div class="tech-label">Attendance</div><div class="tech-val">Excellent</div></div>
+      <div class="tech-item"><div class="tech-label">Shift Type</div><div class="tech-val">Day Shift</div></div>
+      <div class="tech-item"><div class="tech-label">Area of Work</div><div class="tech-val">Pipeline Corridor A</div></div>
+      <div class="tech-item"><div class="tech-label">Equipment Operated</div><div class="tech-val">Blasting pot, Air compressor</div></div>
+      <div class="tech-item"><div class="tech-label">Scaffolding</div><div class="tech-val">Authorized User</div></div>
+      <div class="tech-item"><div class="tech-label">Working at Height</div><div class="tech-val">Certified</div></div>
+      <div class="tech-item"><div class="tech-label">Accommodation</div><div class="tech-val">Camp Block A, Room 5</div></div>
+      <div class="tech-item"><div class="tech-label">Transport</div><div class="tech-val">Company Bus</div></div>
+      <div class="tech-item"><div class="tech-label">Disciplinary</div><div class="tech-val">Clean</div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: PROJECT VIEW ══════════════ -->
+<div class="page active" id="page-project">
+  <div class="wrap">
+    <div class="profile-back" onclick="showPage(&#39;dashboard&#39;)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"></path></svg>
+      Back to Dashboard
+    </div>
+
+    <div class="proj-detail-header" id="projDetailHeader">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="pdh-code">PR 30</div>
+        <div class="pdh-name">113A Application in Pipe line &nbsp;·&nbsp; <strong>Saudi Aramco</strong> &nbsp;·&nbsp; Jaffurah</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:4px;">📋 Blasting &amp; Coating of pipeline Joints</div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+          <span class="proj-status ps-finished" style="font-size:12px;padding:4px 12px;">Finished</span>
+          <span style="font-family:var(--font-m);font-size:11px;color:var(--t3);">📅 2026-01-08 → 2026-04-20</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <div class="pdh-right">
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">2</div>
+            <div class="pdh-stat-l">Crew</div>
+          </div>
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">2</div>
+            <div class="pdh-stat-l">Active</div>
+          </div>
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">100%</div>
+            <div class="pdh-stat-l">Complete</div>
+          </div>
+        </div>
+        <button class="section-edit-btn" style="margin-left:0;" onclick="openEditProject(&#39;p1&#39;)">✏ Edit Project</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Project Tabs -->
+    <div class="panel">
+      <div class="tab-row">
+        <button class="tab-btn" onclick="switchProjTab(&#39;crew&#39;)">Crew Sheet</button>
+        <button class="tab-btn active" onclick="switchProjTab(&#39;progress&#39;)">Progress</button>
+        <button class="tab-btn" id="projSummaryTab" onclick="switchProjTab(&#39;summary&#39;)" style="opacity: 1;">Completion Summary</button>
+      </div>
+
+      <!-- Crew Tab -->
+      <div class="tab-pane" id="proj-tab-crew">
+        <div class="crew-action-row">
+          <button class="btn-p" style="padding:7px 14px;font-size:11px;" onclick="openAddCrewMember()">+ Add to Crew</button>
+          <span class="count" id="projEmpCount" style="display:flex;align-items:center;">2 members</span>
+        </div>
+        <table class="emp-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Employee</th><th>Iqama No.</th><th>Employee ID</th>
+              <th>Role</th><th>Site / PR</th><th>Supervisor</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="projEmpBody"><tr onclick="openProfile(&#39;e1&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">01</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">MA</div>Mohammed Al-Rashidi</div></td>
+      <td><span class="emp-iqama">2456789012</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1001</span></td>
+      <td><span class="role-badge role-supervisor">Supervisor</span></td>
+      <td><span class="site-tag">PR-05</span></td>
+      <td style="font-size:12px;color:var(--t2)">Ahmed Hassan</td>
+      <td><div class="status-active">Active</div></td>
+      <td style="display:flex;gap:5px;">
+        <button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e1&#39;)">VIEW →</button>
+        <button class="btn-icon danger" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();removeCrewMember(&#39;e1&#39;)">✕ Remove</button>
+      </td>
+    </tr><tr onclick="openProfile(&#39;e2&#39;)">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">02</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">RK</div>Rajesh Kumar</div></td>
+      <td><span class="emp-iqama">2567890123</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">TCS-1002</span></td>
+      <td><span class="role-badge role-blaster">Blaster</span></td>
+      <td><span class="site-tag">PR-05</span></td>
+      <td style="font-size:12px;color:var(--t2)">Mohammed Al-Rashidi</td>
+      <td><div class="status-active">Active</div></td>
+      <td style="display:flex;gap:5px;">
+        <button class="link-btn" onclick="event.stopPropagation();openProfile(&#39;e2&#39;)">VIEW →</button>
+        <button class="btn-icon danger" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();removeCrewMember(&#39;e2&#39;)">✕ Remove</button>
+      </td>
+    </tr></tbody>
+        </table>
+      </div>
+
+      <!-- Progress Tab -->
+      <div class="tab-pane active" id="proj-tab-progress">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+          <button class="section-edit-btn" onclick="openEditProgress()">✏ Update Progress</button>
+        </div>
+        <div id="progressContent">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      
+        <div class="info-item" style="padding:16px;">
+          <div class="info-label" style="margin-bottom:8px;">Overall Progress</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:12px;color:var(--t2)">100% complete</span>
+            <span class="progress-label">100%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:100%"></div></div>
+        </div>
+        <div class="info-item" style="padding:16px;">
+          <div class="info-label" style="margin-bottom:8px;">Blasting</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:12px;color:var(--t2)">100% complete</span>
+            <span class="progress-label">100%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:100%"></div></div>
+        </div>
+        <div class="info-item" style="padding:16px;">
+          <div class="info-label" style="margin-bottom:8px;">Painting</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:12px;color:var(--t2)">100% complete</span>
+            <span class="progress-label">100%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:100%"></div></div>
+        </div>
+        <div class="info-item" style="padding:16px;">
+          <div class="info-label" style="margin-bottom:8px;">QC Inspection</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:12px;color:var(--t2)">100% complete</span>
+            <span class="progress-label">100%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:100%"></div></div>
+        </div>
+    </div>
+    <div style="margin-top:12px;padding:12px;background:var(--bg-3);border-radius:8px;border:1px solid var(--border);">
+      <div class="info-label" style="margin-bottom:4px;">PROGRESS REMARKS</div>
+      <div style="font-size:13px;color:var(--t1);">finished</div>
+    </div>
+  </div>
+      </div>
+
+      <!-- Summary Tab -->
+      <div class="tab-pane" id="proj-tab-summary">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+          <button class="section-edit-btn" onclick="openEditSummary()">✏ Edit Summary</button>
+        </div>
+        <div id="summaryContent">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="summary-section">
+        <div class="summary-title">🧰 Consumables Used</div>
+        <table class="consumable-table">
+          <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
+          <tbody>
+            <tr><td>Abrasive / Grit</td><td>2 Tons</td></tr>
+            <tr><td>Total Area Blasted</td><td>843 m²</td></tr>
+            <tr><td>Total Area Painted</td><td>843 m²</td></tr>
+            <tr><td style="color:var(--t3);">Remarks</td><td style="color:var(--t2);">controlled</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">🎨 Paint Used</div>
+        <table class="consumable-table">
+          <thead><tr><th>Coat</th><th>Quantity</th></tr></thead>
+          <tbody>
+            <tr><td>Primer Coat</td><td>60 L</td></tr>
+            <tr><td>Intermediate Coat</td><td>68 L</td></tr>
+            <tr><td>Top Coat</td><td>54 L</td></tr>
+            <tr><td style="font-weight:600;">Total Paint</td><td style="font-weight:600;">182 L</td></tr>
+            <tr><td style="color:var(--t3);">Paint System</td><td style="color:var(--t2);">Sigmaline 2000 - APCS 113A</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">📁 Documents Attached</div>
+        <div class="doc-row">
+          <div class="doc-name">📄 Reprots - TBR-01-1020</div>
+          <span class="tag" style="background:rgba(22,163,74,.08);color:var(--green);border:1px solid rgba(22,163,74,.2);">On File</span>
+        </div>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">📝 Final Remarks</div>
+        <p style="font-size:13px;color:var(--t1);line-height:1.6;">Comments
+complains
+corrective actions</p>
+      </div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- MODAL: ADD/EDIT EMPLOYEE -->
+<div class="modal-overlay" id="modalEmployee">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalEmpTitle">Edit Employee Profile</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalEmployee&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">👤 Personal Information</div>
+        <div class="form-group"><label class="form-label">Full Name *</label><input class="form-inp" id="fName" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label">Employee ID *</label><input class="form-inp" id="fEmpId" placeholder="TCS-XXXX"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-inp" type="date" id="fDOB"></div>
+        <div class="form-group"><label class="form-label">Nationality</label><input class="form-inp" id="fNat" placeholder="e.g. Indian"></div>
+        <div class="form-group"><label class="form-label">Contact / Mobile</label><input class="form-inp" id="fPhone" placeholder="+966 …"></div>
+        <div class="form-group"><label class="form-label">Role *</label>
+          <select class="form-inp" id="fRole">
+            <option value="">Select role…</option>
+            <option>Blaster</option><option>Painter</option><option>Helper</option>
+            <option>Supervisor</option><option>QC</option><option>Coordinator</option>
+          </select>
+        </div>
+
+        <div class="form-section-title">📄 Iqama &amp; Documents</div>
+        <div class="form-group"><label class="form-label">Iqama Number *</label><input class="form-inp" id="fIqama" placeholder="2XXXXXXXXX"></div>
+        <div class="form-group"><label class="form-label">Iqama Expiry</label><input class="form-inp" type="date" id="fIqExp"></div>
+        <div class="form-group"><label class="form-label">Passport Number</label><input class="form-inp" id="fPassport" placeholder="Passport no."></div>
+        <div class="form-group"><label class="form-label">Passport Expiry</label><input class="form-inp" type="date" id="fPassExp"></div>
+
+        <div class="form-section-title">💼 Employment Details</div>
+        <div class="form-group"><label class="form-label">Join Date</label><input class="form-inp" type="date" id="fJoin"></div>
+        <div class="form-group"><label class="form-label">Department</label><input class="form-inp" id="fDept" placeholder="e.g. Blasting"></div>
+        <div class="form-group"><label class="form-label">Trade / Specialization</label><input class="form-inp" id="fTrade" placeholder="e.g. Abrasive Blasting"></div>
+        <div class="form-group"><label class="form-label">Experience (Years)</label><input class="form-inp" type="number" id="fExp" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Contract Type</label>
+          <select class="form-inp" id="fContract"><option>Permanent</option><option>Contract</option><option>Casual</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-inp" id="fStatus"><option>Active</option><option>Inactive</option><option>On Leave</option></select>
+        </div>
+
+        <div class="form-section-title">📍 Deployment</div>
+        <div class="form-group"><label class="form-label">Project Code</label>
+          <select class="form-inp" id="fProject"><option value="">None / Unassigned</option><option value="p1">TCS-2025-AR01 – Aramco Pipeline Rehabilitation</option><option value="p2">TCS-2025-KP02 – KPIL Storage Tank Coating</option><option value="p3">TCS-2025-DX03 – Dynex Structural Coating</option><option value="p4">TCS-2025-LT04 – L&amp;T Offshore Platform</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Site / PR Number</label>
+          <select class="form-inp" id="fSite"><option value="">Select PR…</option><option>PR-01</option><option>PR-02</option><option>PR-03</option><option>PR-04</option><option>PR-05</option><option>PR-06</option><option>PR-07</option><option>PR-08</option><option>PR-09</option><option>PR-10</option><option>PR-11</option><option>PR-12</option><option>PR-13</option><option>PR-14</option><option>PR-15</option><option>PR-16</option><option>PR-17</option><option>PR-18</option><option>PR-19</option><option>PR-20</option><option>PR-21</option><option>PR-22</option><option>PR-23</option><option>PR-24</option><option>PR-25</option><option>PR-26</option><option>PR-27</option><option>PR-28</option><option>PR-29</option><option>PR-30</option><option>PR-31</option><option>PR-32</option><option>PR-33</option><option>PR-34</option><option>PR-35</option><option>PR-36</option><option>PR-37</option><option>PR-38</option><option>PR-39</option><option>PR-40</option><option>PR-41</option><option>PR-42</option><option>PR-43</option><option>PR-44</option><option>PR-45</option><option>PR-46</option><option>PR-47</option><option>PR-48</option><option>PR-49</option><option>PR-50</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Supervisor Name</label><input class="form-inp" id="fSupervisor" placeholder="Supervisor name"></div>
+
+        <div class="form-section-title">🏢 Client Approvals</div>
+        <div class="appr-rows" id="apprRows"><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">Third Party</div>
+        <select class="form-inp" id="aStatus_Third_Party" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_Third_Party" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_Third_Party" placeholder="JCC No." value="JCC-2025-001">
+          <input class="form-inp" id="aApprNo_Third_Party" placeholder="Approval No." value="TP-SV-001">
+          <input class="form-inp" type="date" id="aExp_Third_Party" value="2026-06-30">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aStatus_JCC" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_JCC" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option>No</option><option selected="">N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_JCC" placeholder="JCC No." value="">
+          <input class="form-inp" id="aApprNo_JCC" placeholder="Approval No." value="JCC-2025-001">
+          <input class="form-inp" type="date" id="aExp_JCC" value="2026-05-10">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">Aramco</div>
+        <select class="form-inp" id="aStatus_Aramco" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_Aramco" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_Aramco" placeholder="JCC No." value="JCC-2025-001">
+          <input class="form-inp" id="aApprNo_Aramco" placeholder="Approval No." value="AR-4521">
+          <input class="form-inp" type="date" id="aExp_Aramco" value="2025-12-31">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">KPIL</div>
+        <select class="form-inp" id="aStatus_KPIL" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_KPIL" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option selected="">No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_KPIL" placeholder="JCC No." value="">
+          <input class="form-inp" id="aApprNo_KPIL" placeholder="Approval No." value="KP-109">
+          <input class="form-inp" type="date" id="aExp_KPIL" value="2026-01-15">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">Dynex</div>
+        <select class="form-inp" id="aStatus_Dynex" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option selected="">No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_Dynex" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option selected="">No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_Dynex" placeholder="JCC No." value="">
+          <input class="form-inp" id="aApprNo_Dynex" placeholder="Approval No." value="">
+          <input class="form-inp" type="date" id="aExp_Dynex" value="">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">L&amp;T</div>
+        <select class="form-inp" id="aStatus_L&amp;T" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_L&amp;T" style="padding-left:10px;">
+          <option value="">—</option><option selected="">Yes</option><option>No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_L&amp;T" placeholder="JCC No." value="JCC-2025-002">
+          <input class="form-inp" id="aApprNo_L&amp;T" placeholder="Approval No." value="LT-0032">
+          <input class="form-inp" type="date" id="aExp_L&amp;T" value="2026-03-01">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div><div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">Other</div>
+        <select class="form-inp" id="aStatus_Other" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option selected="">No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_Other" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option selected="">No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_Other" placeholder="JCC No." value="">
+          <input class="form-inp" id="aApprNo_Other" placeholder="Approval No." value="">
+          <input class="form-inp" type="date" id="aExp_Other" value="">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div></div>
+
+        <div class="form-section-title">🏥 Site Medical</div>
+        <div class="form-group"><label class="form-label">Blood Group</label><input class="form-inp" id="mBlood" placeholder="e.g. O+"></div>
+        <div class="form-group"><label class="form-label">Medical Fitness Date</label><input class="form-inp" type="date" id="mFitDate"></div>
+        <div class="form-group"><label class="form-label">Medical Expiry</label><input class="form-inp" type="date" id="mExpiry"></div>
+        <div class="form-group"><label class="form-label">OSHAD / Safety Card</label>
+          <select class="form-inp" id="mOshad"><option value="">Select…</option><option>Valid</option><option>Expired</option><option>Not Issued</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">H2S Training</label>
+          <select class="form-inp" id="mH2S"><option value="">Select…</option><option>Valid</option><option>Expired</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">First Aid Training</label>
+          <select class="form-inp" id="mFirstAid"><option value="">Select…</option><option>Valid</option><option>Expired</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Confined Space</label>
+          <select class="form-inp" id="mConfined"><option value="">Select…</option><option>Certified</option><option>Not Certified</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Medical Remarks</label><input class="form-inp" id="mRemarks" placeholder="Any notes…"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalEmployee&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveEmployee()">Save Employee</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT PROJECT -->
+<div class="modal-overlay" id="modalProject" data-edit-id="p1">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3 id="modalProjTitle">Edit Project</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalProject&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols1">
+        <div class="form-group"><label class="form-label">Project Code *</label><input class="form-inp" id="pCode" placeholder="e.g. TCS-2025-AR01"></div>
+        <div class="form-group"><label class="form-label">Project Name *</label><input class="form-inp" id="pName" placeholder="Project name / description"></div>
+        <div class="form-group"><label class="form-label">Client</label><input class="form-inp" id="pClient" placeholder="e.g. Saudi Aramco"></div>
+        <div class="form-group"><label class="form-label">Location</label><input class="form-inp" id="pLocation" placeholder="Site location"></div>
+        <div class="form-group"><label class="form-label">Start Date</label><input class="form-inp" type="date" id="pStartDate"></div>
+        <div class="form-group"><label class="form-label">End Date</label><input class="form-inp" type="date" id="pEndDate"></div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-inp" id="pStatus">
+            <option value="Active">Active</option>
+            <option value="Hold">Hold</option>
+            <option value="Start">Start</option>
+            <option value="Duly Start">Duly Start</option>
+            <option value="Finished">Finished</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Scope of Work</label><input class="form-inp" id="pScope" placeholder="Brief scope description"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalProject&#39;)">Cancel</button>
+        <button class="btn-p" id="saveProjBtn" onclick="saveProject()">Save Project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT PROGRESS -->
+<div class="modal-overlay" id="modalProgress">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Update Project Progress</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalProgress&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols1">
+        <div class="form-group">
+          <label class="form-label">Overall Progress (%)</label>
+          <input class="form-inp" type="number" id="progPercent" min="0" max="100" placeholder="0–100" oninput="document.getElementById(&#39;progPreview&#39;).textContent=this.value+&#39;%&#39;">
+        </div>
+        <div style="background:var(--bg-3);border-radius:8px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:11px;color:var(--t3);">PREVIEW</span>
+            <span class="progress-label" id="progPreview">100%</span>
+          </div>
+          <div class="progress-wrap" style="height:14px;"><div class="progress-bar" id="progBarPreview" style="width: 100%;"></div></div>
+        </div>
+        <div class="form-group"><label class="form-label">Blasting Progress (%)</label><input class="form-inp" type="number" id="progBlasting" min="0" max="100" placeholder="0–100"></div>
+        <div class="form-group"><label class="form-label">Painting Progress (%)</label><input class="form-inp" type="number" id="progPainting" min="0" max="100" placeholder="0–100"></div>
+        <div class="form-group"><label class="form-label">QC Inspection Progress (%)</label><input class="form-inp" type="number" id="progQC" min="0" max="100" placeholder="0–100"></div>
+        <div class="form-group"><label class="form-label">Progress Remarks</label><input class="form-inp" id="progRemarks" placeholder="Notes on current progress…"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalProgress&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveProgress()">Save Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT COMPLETION SUMMARY -->
+<div class="modal-overlay" id="modalSummary">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Completion Summary</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalSummary&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">🧰 Consumables Used</div>
+        <div class="form-group"><label class="form-label">Abrasive / Grit (Tons)</label><input class="form-inp" id="sumAbrasive" placeholder="0.0" type="number" step="0.1"></div>
+        <div class="form-group"><label class="form-label">Total Area Blasted (m²)</label><input class="form-inp" id="sumAreaBlasted" placeholder="0" type="number"></div>
+        <div class="form-group"><label class="form-label">Total Area Painted (m²)</label><input class="form-inp" id="sumAreaPainted" placeholder="0" type="number"></div>
+        <div class="form-group"><label class="form-label">Consumable Remarks</label><input class="form-inp" id="sumConsRemarks" placeholder="Notes…"></div>
+
+        <div class="form-section-title">🎨 Paint Used</div>
+        <div class="form-group"><label class="form-label">Primer Coat (Litres)</label><input class="form-inp" id="sumPrimer" placeholder="0" type="number"></div>
+        <div class="form-group"><label class="form-label">Intermediate Coat (Litres)</label><input class="form-inp" id="sumIntermediate" placeholder="0" type="number"></div>
+        <div class="form-group"><label class="form-label">Top Coat (Litres)</label><input class="form-inp" id="sumTopCoat" placeholder="0" type="number"></div>
+        <div class="form-group"><label class="form-label">Paint System / Spec</label><input class="form-inp" id="sumPaintSpec" placeholder="e.g. Jotun Penguard HB"></div>
+
+        <div class="form-section-title">📁 Additional Documents</div>
+        <div class="form-group span2"><label class="form-label">Document Names (one per line)</label>
+          <textarea class="form-inp" id="sumDocs" rows="5" placeholder="Inspection Report - Final
+ITP Completion Sign-off
+Material Test Certificates
+…" style="width: 764px; height: 172px;"></textarea>
+        </div>
+
+        <div class="form-section-title">📝 Final Remarks</div>
+        <div class="form-group span2"><label class="form-label">Summary / Completion Notes</label>
+          <textarea class="form-inp" id="sumFinalRemarks" rows="4" placeholder="General notes about project completion…"></textarea>
+        </div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalSummary&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveSummary()">Save Summary</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD CREW MEMBER -->
+<div class="modal-overlay" id="modalAddCrew">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Add Crew Member to Project</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalAddCrew&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols1">
+        <div class="form-group"><label class="form-label">Select Employee</label>
+          <select class="form-inp" id="crewEmpSelect"><option value="">Select employee…</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Site / PR Number</label>
+          <select class="form-inp" id="crewSite">
+            <option value="">Select PR…</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Supervisor</label>
+          <input class="form-inp" id="crewSupervisor" placeholder="Supervisor name">
+        </div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalAddCrew&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveCrewMember()">Add to Crew</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT TECHNICAL -->
+<div class="modal-overlay" id="modalTechnical">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Technical Details</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalTechnical&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">🔧 Blasting Certifications</div>
+        <div class="form-group"><label class="form-label">NACE/SSPC Level</label><input class="form-inp" id="techNACE" placeholder="e.g. NACE Level 2"></div>
+        <div class="form-group"><label class="form-label">BGAS Grade</label><input class="form-inp" id="techBGAS" placeholder="e.g. BGAS Grade 1"></div>
+        <div class="form-group"><label class="form-label">ISO 8504 Competency</label>
+          <select class="form-inp" id="techISO8504"><option value="">—</option><option>Competent</option><option>Not Assessed</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Sa2.5 Proficiency</label>
+          <select class="form-inp" id="techSa25"><option value="">—</option><option>Qualified</option><option>In Training</option><option>N/A</option></select>
+        </div>
+
+        <div class="form-section-title">🎨 Painting Qualifications</div>
+        <div class="form-group"><label class="form-label">NACE CIP Level</label><input class="form-inp" id="techCIP" placeholder="e.g. CIP Level 1"></div>
+        <div class="form-group"><label class="form-label">Airless Spray Cert.</label>
+          <select class="form-inp" id="techAirless"><option value="">—</option><option>Certified</option><option>Not Certified</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">DFT Gauge Competency</label>
+          <select class="form-inp" id="techDFT"><option value="">—</option><option>Competent</option><option>Training Required</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Paint Mix Ratio Competency</label>
+          <select class="form-inp" id="techMixRatio"><option value="">—</option><option>Competent</option><option>Training Required</option><option>N/A</option></select>
+        </div>
+
+        <div class="form-section-title">🛡 Safety &amp; Compliance</div>
+        <div class="form-group"><label class="form-label">PPE Compliance</label>
+          <select class="form-inp" id="techPPE"><option value="">—</option><option>Full Compliance</option><option>Partial</option><option>Non-Compliant</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">MSDS Awareness</label>
+          <select class="form-inp" id="techMSDS"><option value="">—</option><option>Aware</option><option>Not Aware</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Environmental Awareness</label>
+          <select class="form-inp" id="techEnv"><option value="">—</option><option>Trained</option><option>Not Trained</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Technical Remarks</label><input class="form-inp" id="techRemarks" placeholder="Notes…"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalTechnical&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveTechnical()">Save Technical</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT OPERATIONAL -->
+<div class="modal-overlay" id="modalOperational">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Operational Details</h3>
+      <button class="modal-close" onclick="closeModal(&#39;modalOperational&#39;)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-section-title">⚙ Work Performance</div>
+        <div class="form-group"><label class="form-label">Daily Output Rate</label><input class="form-inp" id="opOutputRate" placeholder="e.g. 80 m²/day"></div>
+        <div class="form-group"><label class="form-label">Productivity Rating</label>
+          <select class="form-inp" id="opProductivity"><option value="">—</option><option>Excellent</option><option>Good</option><option>Average</option><option>Below Average</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Attendance Rating</label>
+          <select class="form-inp" id="opAttendance"><option value="">—</option><option>Excellent</option><option>Good</option><option>Average</option><option>Poor</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Shift Type</label>
+          <select class="form-inp" id="opShift"><option value="">—</option><option>Day Shift</option><option>Night Shift</option><option>Rotational</option></select>
+        </div>
+
+        <div class="form-section-title">🚧 Site Information</div>
+        <div class="form-group"><label class="form-label">Area of Work</label><input class="form-inp" id="opArea" placeholder="e.g. Tank Farm, Pipeline Corridor"></div>
+        <div class="form-group"><label class="form-label">Equipment Operated</label><input class="form-inp" id="opEquipment" placeholder="e.g. Blasting pot, Airless pump"></div>
+        <div class="form-group"><label class="form-label">Scaffolding Competency</label>
+          <select class="form-inp" id="opScaffolding"><option value="">—</option><option>Authorized User</option><option>Erector</option><option>Not Qualified</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Working at Height Cert.</label>
+          <select class="form-inp" id="opHeight"><option value="">—</option><option>Certified</option><option>Not Certified</option><option>N/A</option></select>
+        </div>
+
+        <div class="form-section-title">📋 HR &amp; Admin</div>
+        <div class="form-group"><label class="form-label">Accommodation</label><input class="form-inp" id="opAccommodation" placeholder="e.g. Camp Block A, Room 12"></div>
+        <div class="form-group"><label class="form-label">Transportation</label>
+          <select class="form-inp" id="opTransport"><option value="">—</option><option>Company Bus</option><option>Own Vehicle</option><option>Shared Ride</option><option>N/A</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Disciplinary Record</label>
+          <select class="form-inp" id="opDisciplinary"><option value="">—</option><option>Clean</option><option>Warning Issued</option><option>Final Warning</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Operational Remarks</label><input class="form-inp" id="opRemarks" placeholder="Notes…"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn-s" onclick="closeModal(&#39;modalOperational&#39;)">Cancel</button>
+        <button class="btn-p" onclick="saveOperational()">Save Operational</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════
+const ORGS = ['Third Party','JCC','Aramco','KPIL','Dynex','L&T','Other'];
+
+let projects = [
+  {id:'p1',code:'TCS-2025-AR01',name:'Aramco Pipeline Rehabilitation',client:'Saudi Aramco',location:'Dammam',status:'Active',startDate:'2025-01-15',endDate:'2025-12-31',scope:'Blasting & Coating of pipeline sections',progress:{percent:65,blasting:80,painting:50,qc:60,remarks:'On track'},summary:null},
+  {id:'p2',code:'TCS-2025-KP02',name:'KPIL Storage Tank Coating',client:'KPIL',location:'Jubail',status:'Active',startDate:'2025-03-01',endDate:'2025-10-30',scope:'Full surface preparation and coating of storage tanks',progress:{percent:40,blasting:60,painting:20,qc:30,remarks:'Slightly behind schedule'},summary:null},
+  {id:'p3',code:'TCS-2025-DX03',name:'Dynex Structural Coating',client:'Dynex',location:'Yanbu',status:'Hold',startDate:'2025-02-01',endDate:'2026-01-31',scope:'Structural steel coating – offshore platform',progress:{percent:15,blasting:20,painting:10,qc:5,remarks:'On hold pending client approval'},summary:null},
+  {id:'p4',code:'TCS-2025-LT04',name:'L&T Offshore Platform',client:'L&T',location:'Ras Tanura',status:'Finished',startDate:'2024-06-01',endDate:'2025-04-30',scope:'Complete offshore platform blasting and coating',progress:{percent:100,blasting:100,painting:100,qc:100,remarks:'Completed successfully'},summary:{abrasive:42.5,areaBlasted:18500,areaPainted:18200,consRemarks:'Within budget',primer:3200,intermediate:2800,topCoat:2400,paintSpec:'Jotun Penguard HB + Hardtop XP',docs:'Final Inspection Report\nITP Completion Sign-off\nMaterial Test Certificates\nClient Acceptance Letter',finalRemarks:'Project completed on time. All DFT readings within spec. Client satisfied.'}},
+];
+
+let employees = [
+  {id:'e1',name:'Mohammed Al-Rashidi',empId:'TCS-1001',iqama:'2456789012',iqamaExp:'2026-08-15',passport:'A12345678',passExp:'2027-03-20',role:'Supervisor',dob:'1985-04-10',nationality:'Saudi',phone:'+966 50 123 4567',joinDate:'2019-01-15',dept:'Coating',trade:'Surface Preparation',expYears:15,contract:'Permanent',project:'p1',site:'PR-05',supervisor:'Ahmed Hassan',
+   approvals:[{org:'Third Party',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-001',apprNo:'TP-SV-001',apprExp:'2026-06-30',remarks:'BGAS Grade 2'},{org:'Aramco',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-001',apprNo:'AR-4521',apprExp:'2025-12-31',remarks:''},{org:'KPIL',status:'Yes',jcc:'No',jccNo:'',apprNo:'KP-109',apprExp:'2026-01-15',remarks:''},{org:'Dynex',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:'Pending'},{org:'L&T',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-002',apprNo:'LT-0032',apprExp:'2026-03-01',remarks:''},{org:'JCC',status:'Yes',jcc:'N/A',jccNo:'',apprNo:'JCC-2025-001',apprExp:'2026-05-10',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'B+',fitDate:'2024-11-01',expiry:'2025-11-01',oshad:'Valid',h2s:'Valid',firstAid:'Valid',confined:'Certified',remarks:'No known allergies'},
+   technical:{nace:'',bgas:'BGAS Grade 2',iso8504:'Competent',sa25:'Qualified',cip:'',airless:'Certified',dft:'Competent',mixRatio:'Competent',ppe:'Full Compliance',msds:'Aware',env:'Trained',remarks:'Senior blasting supervisor'},
+   operational:{outputRate:'120 m²/day',productivity:'Excellent',attendance:'Excellent',shift:'Day Shift',area:'Pipeline Corridor A',equipment:'Blasting pot, Air compressor',scaffolding:'Authorized User',height:'Certified',accommodation:'Camp Block A, Room 5',transport:'Company Bus',disciplinary:'Clean',remarks:''},
+   status:'Active'},
+  {id:'e2',name:'Rajesh Kumar',empId:'TCS-1002',iqama:'2567890123',iqamaExp:'2025-12-01',passport:'B98765432',passExp:'2026-07-10',role:'Blaster',dob:'1990-07-22',nationality:'Indian',phone:'+966 55 234 5678',joinDate:'2021-03-10',dept:'Blasting',trade:'Abrasive Blasting',expYears:8,contract:'Contract',project:'p1',site:'PR-05',supervisor:'Mohammed Al-Rashidi',
+   approvals:[{org:'Third Party',status:'Yes',jcc:'No',jccNo:'',apprNo:'TP-BL-022',apprExp:'2026-02-28',remarks:'NACE Level 1'},{org:'Aramco',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-004',apprNo:'AR-7821',apprExp:'2025-11-30',remarks:''},{org:'KPIL',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:'Not applied'},{org:'Dynex',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'L&T',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'JCC',status:'No',jcc:'N/A',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'O+',fitDate:'2024-09-15',expiry:'2025-09-15',oshad:'Valid',h2s:'Valid',firstAid:'N/A',confined:'Not Certified',remarks:''},
+   technical:{nace:'NACE Level 1',bgas:'',iso8504:'Competent',sa25:'Qualified',cip:'',airless:'N/A',dft:'Training Required',mixRatio:'N/A',ppe:'Full Compliance',msds:'Aware',env:'Trained',remarks:''},
+   operational:{outputRate:'90 m²/day',productivity:'Good',attendance:'Good',shift:'Day Shift',area:'Pipeline Corridor A',equipment:'Blasting pot',scaffolding:'Not Qualified',height:'Not Certified',accommodation:'Camp Block B, Room 12',transport:'Company Bus',disciplinary:'Clean',remarks:''},
+   status:'Active'},
+  {id:'e3',name:'Suresh Patel',empId:'TCS-1003',iqama:'2678901234',iqamaExp:'2026-03-20',passport:'C11223344',passExp:'2028-01-05',role:'Painter',dob:'1992-11-05',nationality:'Indian',phone:'+966 54 345 6789',joinDate:'2022-06-01',dept:'Coating',trade:'Industrial Painting',expYears:6,contract:'Contract',project:'p2',site:'PR-12',supervisor:'Khalid Mansoor',
+   approvals:[{org:'Third Party',status:'Yes',jcc:'No',jccNo:'',apprNo:'TP-PT-045',apprExp:'2026-06-15',remarks:'NACE CIP Level 2'},{org:'Aramco',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-007',apprNo:'AR-9034',apprExp:'2026-01-20',remarks:''},{org:'KPIL',status:'Yes',jcc:'Yes',jccNo:'JCC-2025-007',apprNo:'KP-221',apprExp:'2025-12-01',remarks:''},{org:'Dynex',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'L&T',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'JCC',status:'Yes',jcc:'N/A',jccNo:'',apprNo:'JCC-2025-007',apprExp:'2026-04-01',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'A+',fitDate:'2024-10-20',expiry:'2025-10-20',oshad:'Valid',h2s:'N/A',firstAid:'Valid',confined:'N/A',remarks:''},
+   technical:{nace:'',bgas:'',iso8504:'N/A',sa25:'N/A',cip:'NACE CIP Level 2',airless:'Certified',dft:'Competent',mixRatio:'Competent',ppe:'Full Compliance',msds:'Aware',env:'Trained',remarks:'Specialized in tank coating'},
+   operational:{outputRate:'100 m²/day',productivity:'Good',attendance:'Excellent',shift:'Day Shift',area:'Tank Farm',equipment:'Airless pump, DFT gauge',scaffolding:'Authorized User',height:'Certified',accommodation:'Camp Block C, Room 3',transport:'Company Bus',disciplinary:'Clean',remarks:''},
+   status:'Active'},
+  {id:'e4',name:'Khalid Mansoor',empId:'TCS-1004',iqama:'2789012345',iqamaExp:'2026-11-10',passport:'D55667788',passExp:'2027-09-15',role:'QC',dob:'1983-02-28',nationality:'Pakistani',phone:'+966 56 456 7890',joinDate:'2018-08-20',dept:'Quality Control',trade:'Coating Inspection',expYears:16,contract:'Permanent',project:'p2',site:'PR-12',supervisor:'Mohammed Al-Rashidi',
+   approvals:[{org:'Third Party',status:'Yes',jcc:'Yes',jccNo:'JCC-2024-010',apprNo:'TP-QC-011',apprExp:'2026-08-31',remarks:'BGAS Grade 1'},{org:'Aramco',status:'Yes',jcc:'Yes',jccNo:'JCC-2024-010',apprNo:'AR-3310',apprExp:'2026-05-15',remarks:''},{org:'KPIL',status:'Yes',jcc:'Yes',jccNo:'JCC-2024-010',apprNo:'KP-089',apprExp:'2026-02-28',remarks:''},{org:'Dynex',status:'Yes',jcc:'No',jccNo:'',apprNo:'DX-014',apprExp:'2025-12-31',remarks:''},{org:'L&T',status:'Yes',jcc:'Yes',jccNo:'JCC-2024-010',apprNo:'LT-0087',apprExp:'2026-07-01',remarks:''},{org:'JCC',status:'Yes',jcc:'N/A',jccNo:'',apprNo:'JCC-2024-010',apprExp:'2025-12-01',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'AB+',fitDate:'2024-12-01',expiry:'2025-12-01',oshad:'Valid',h2s:'Valid',firstAid:'Valid',confined:'Certified',remarks:'Wears prescription glasses'},
+   technical:{nace:'NACE CIP Level 3',bgas:'BGAS Grade 1',iso8504:'Competent',sa25:'Qualified',cip:'NACE CIP Level 3',airless:'Certified',dft:'Competent',mixRatio:'Competent',ppe:'Full Compliance',msds:'Aware',env:'Trained',remarks:'Senior QC Inspector'},
+   operational:{outputRate:'N/A',productivity:'Excellent',attendance:'Excellent',shift:'Day Shift',area:'Multi-site QC roving',equipment:'DFT gauge, Holiday detector, Elcometer',scaffolding:'Authorized User',height:'Certified',accommodation:'Camp Block A, Room 8',transport:'Company Vehicle',disciplinary:'Clean',remarks:'Handles all client punch lists'},
+   status:'Active'},
+  {id:'e5',name:'Ravi Shankar',empId:'TCS-1005',iqama:'2890123456',iqamaExp:'2025-07-30',passport:'E99887766',passExp:'2026-04-22',role:'Helper',dob:'1995-09-14',nationality:'Indian',phone:'+966 53 567 8901',joinDate:'2023-01-05',dept:'Blasting',trade:'General Helper',expYears:3,contract:'Casual',project:'p3',site:'PR-22',supervisor:'Khalid Mansoor',
+   approvals:[{org:'Third Party',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Aramco',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:'Not eligible'},{org:'KPIL',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Dynex',status:'Yes',jcc:'No',jccNo:'',apprNo:'DX-088',apprExp:'2025-11-15',remarks:''},{org:'L&T',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'JCC',status:'No',jcc:'N/A',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'O-',fitDate:'2024-07-01',expiry:'2025-07-01',oshad:'Not Issued',h2s:'N/A',firstAid:'N/A',confined:'N/A',remarks:''},
+   technical:{nace:'',bgas:'',iso8504:'Not Assessed',sa25:'In Training',cip:'',airless:'N/A',dft:'N/A',mixRatio:'N/A',ppe:'Full Compliance',msds:'Not Aware',env:'Not Trained',remarks:'Junior helper, ongoing training'},
+   operational:{outputRate:'60 m²/day assist',productivity:'Average',attendance:'Good',shift:'Day Shift',area:'Structural Steel',equipment:'Hand tools',scaffolding:'Not Qualified',height:'Not Certified',accommodation:'Camp Block D, Room 22',transport:'Company Bus',disciplinary:'Clean',remarks:''},
+   status:'Active'},
+  {id:'e6',name:'Fatima Al-Zahrawi',empId:'TCS-1006',iqama:'2901234567',iqamaExp:'2027-01-25',passport:'F33445566',passExp:'2029-06-10',role:'Coordinator',dob:'1988-06-18',nationality:'Saudi',phone:'+966 50 678 9012',joinDate:'2020-04-12',dept:'Administration',trade:'Project Coordination',expYears:10,contract:'Permanent',project:'p4',site:'PR-03',supervisor:'Mohammed Al-Rashidi',
+   approvals:[{org:'Third Party',status:'Yes',jcc:'No',jccNo:'',apprNo:'TP-CO-005',apprExp:'2026-12-01',remarks:''},{org:'Aramco',status:'Yes',jcc:'No',jccNo:'',apprNo:'AR-0150',apprExp:'2027-01-10',remarks:''},{org:'KPIL',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Dynex',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'L&T',status:'Yes',jcc:'No',jccNo:'',apprNo:'LT-0204',apprExp:'2026-09-15',remarks:''},{org:'JCC',status:'No',jcc:'N/A',jccNo:'',apprNo:'',apprExp:'',remarks:''},{org:'Other',status:'No',jcc:'No',jccNo:'',apprNo:'',apprExp:'',remarks:''}],
+   medical:{blood:'A-',fitDate:'2025-01-10',expiry:'2026-01-10',oshad:'Valid',h2s:'N/A',firstAid:'Valid',confined:'N/A',remarks:''},
+   technical:{nace:'',bgas:'',iso8504:'N/A',sa25:'N/A',cip:'',airless:'N/A',dft:'N/A',mixRatio:'N/A',ppe:'Full Compliance',msds:'Aware',env:'Trained',remarks:'Project coordination only'},
+   operational:{outputRate:'N/A',productivity:'Excellent',attendance:'Excellent',shift:'Day Shift',area:'Site Office',equipment:'Office equipment',scaffolding:'N/A',height:'N/A',accommodation:'Camp Block A, Room 2',transport:'Company Vehicle',disciplinary:'Clean',remarks:'Handles all documentation and client coordination'},
+   status:'Active'},
+];
+
+let currentProfileId = null;
+let currentProjectId = null;
+
+// ══════════════════════════════════════════
+//  NAVIGATION & TABS
+// ══════════════════════════════════════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('navDash').classList.toggle('active', page==='dashboard');
+  document.getElementById('navProject').style.display = page==='project'?'':'none';
+  document.getElementById('navProject').classList.toggle('active', page==='project');
+  document.getElementById('navProfile').style.display = page==='profile'?'':'none';
+  document.getElementById('navProfile').classList.toggle('active', page==='profile');
+  if(page==='dashboard') renderDashboard();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('#page-profile .tab-btn').forEach(b=>b.classList.toggle('active', b.textContent.toLowerCase().replace(/[^a-z]/g,'').includes(tab.replace(/[^a-z]/g,''))));
+  document.querySelectorAll('#page-profile .tab-pane').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('tab-'+tab);
+  if(el) el.classList.add('active');
+}
+
+function switchProjTab(tab) {
+  document.querySelectorAll('#page-project .tab-btn').forEach(b=>b.classList.toggle('active', b.textContent.toLowerCase().includes(tab.toLowerCase().replace(' ',''))||b.textContent.toLowerCase().includes(tab.split(' ')[0].toLowerCase())));
+  document.querySelectorAll('#page-project .tab-pane').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('proj-tab-'+tab);
+  if(el) el.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD RENDER
+// ══════════════════════════════════════════
+function renderDashboard() {
+  renderStats();
+  renderProjects();
+  renderTable(employees);
+}
+
+function renderStats() {
+  const total = employees.length;
+  const active = employees.filter(e=>e.status==='Active').length;
+  const projCount = projects.length;
+  const roles = [...new Set(employees.map(e=>e.role))].length;
+  const expSoon = employees.filter(e=>{
+    if(!e.iqamaExp) return false;
+    const d = (new Date(e.iqamaExp)-new Date())/86400000;
+    return d>0 && d<90;
+  }).length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat stat-accent"><div class="stat-ico">👷</div><div class="stat-v">${total}</div><div class="stat-l">Total Employees</div></div>
+    <div class="stat"><div class="stat-ico">✅</div><div class="stat-v">${active}</div><div class="stat-l">Active</div></div>
+    <div class="stat"><div class="stat-ico">🏗️</div><div class="stat-v">${projCount}</div><div class="stat-l">Projects</div></div>
+    <div class="stat"><div class="stat-ico">🎯</div><div class="stat-v">${roles}</div><div class="stat-l">Roles</div></div>
+    <div class="stat"><div class="stat-ico">⚠️</div><div class="stat-v" style="color:var(--orange)">${expSoon}</div><div class="stat-l">Iqama Expiring &lt;90d</div></div>
+  `;
+}
+
+function statusClass(s) {
+  const m = {Active:'ps-active',Hold:'ps-hold',Start:'ps-start','Duly Start':'ps-duly',Finished:'ps-finished'};
+  return m[s]||'ps-hold';
+}
+
+function renderProjects() {
+  document.getElementById('projCount').textContent = projects.length+' projects';
+  document.getElementById('projGrid').innerHTML = projects.map(p=>{
+    const crew = employees.filter(e=>e.project===p.id).length;
+    const cls = statusClass(p.status);
+    const pct = p.progress?p.progress.percent:0;
+    return `<div class="proj-card" onclick="openProject('${p.id}')">
+      <div class="proj-code">${p.code}</div>
+      <div class="proj-name">${p.name} · ${p.client}</div>
+      <div style="margin:8px 0 4px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-family:var(--font-m);font-size:10px;color:var(--t3);">PROGRESS</span>
+          <span style="font-family:var(--font-m);font-size:10px;font-weight:600;color:var(--t1);">${pct}%</span>
+        </div>
+        <div class="progress-wrap" style="height:6px;"><div class="progress-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div class="proj-meta">
+        <div class="proj-crew">👷 ${crew} crew</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="proj-status ${cls}">${p.status}</div>
+          <button class="btn-icon" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();openEditProject('${p.id}')">✏</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const sel = document.getElementById('fProject');
+  sel.innerHTML = '<option value="">None / Unassigned</option>'+projects.map(p=>`<option value="${p.id}">${p.code} – ${p.name}</option>`).join('');
+}
+
+function renderTable(data) {
+  document.getElementById('empCount').textContent = data.length+' employees';
+  if(!data.length){
+    document.getElementById('empTableBody').innerHTML = '<tr><td colspan="9" class="no-data">No employees found.</td></tr>';
+    return;
+  }
+  document.getElementById('empTableBody').innerHTML = data.map((e,i)=>{
+    const proj = projects.find(p=>p.id===e.project);
+    const initials = e.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+    return `<tr onclick="openProfile('${e.id}')">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">${String(i+1).padStart(2,'0')}</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">${initials}</div>${e.name}</div></td>
+      <td><span class="emp-iqama">${e.iqama}</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${e.empId}</span></td>
+      <td><span class="role-badge role-${e.role.toLowerCase()}">${e.role}</span></td>
+      <td>${proj?`<span class="tag" style="background:rgba(192,17,31,.06);color:var(--red-d);border:1px solid rgba(192,17,31,.15);font-family:var(--font-m);font-size:10px;">${proj.code}</span>`:'<span style="color:var(--t4);font-size:12px;">—</span>'}</td>
+      <td><span class="site-tag">${e.site||'—'}</span></td>
+      <td><div class="${e.status==='Active'?'status-active':'status-inactive'}">${e.status||'Active'}</div></td>
+      <td><button class="link-btn" onclick="event.stopPropagation();openProfile('${e.id}')">VIEW →</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable() {
+  const name = document.getElementById('searchName').value.toLowerCase();
+  const iqama = document.getElementById('searchIqama').value.toLowerCase();
+  const role = document.getElementById('filterRole').value.toLowerCase();
+  renderTable(employees.filter(e=>
+    (!name||e.name.toLowerCase().includes(name))&&
+    (!iqama||e.iqama.includes(iqama))&&
+    (!role||e.role.toLowerCase()===role)
+  ));
+}
+
+function clearFilters() {
+  ['searchName','searchIqama'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('filterRole').value='';
+  renderTable(employees);
+}
+
+// ══════════════════════════════════════════
+//  PROFILE PAGE
+// ══════════════════════════════════════════
+function openProfile(id) {
+  const e = employees.find(x=>x.id===id);
+  if(!e) return;
+  currentProfileId = id;
+  const proj = projects.find(p=>p.id===e.project);
+  const initials = e.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+
+  document.getElementById('profPhotoPlaceholder').textContent = initials;
+  document.getElementById('profName').textContent = e.name;
+  document.getElementById('profRoleBadge').innerHTML = `<span class="role-badge role-${e.role.toLowerCase()}">${e.role}</span>`;
+  document.getElementById('profId').textContent = 'EMP ID: '+e.empId;
+  document.getElementById('profNat').textContent = e.nationality||'—';
+  document.getElementById('profPhone').textContent = e.phone||'—';
+  document.getElementById('profIqNum').textContent = e.iqama||'—';
+  document.getElementById('profIqExp').innerHTML = formatExpiry(e.iqamaExp);
+  document.getElementById('profPassport').textContent = e.passport||'—';
+  document.getElementById('profPassExp').innerHTML = formatExpiry(e.passExp);
+  document.getElementById('profProjCode').textContent = proj?proj.code:'Unassigned';
+  document.getElementById('profSite').textContent = e.site||'—';
+  document.getElementById('profSupervisor').textContent = e.supervisor||'—';
+  document.getElementById('profDOB').textContent = e.dob||'—';
+  document.getElementById('profJoin').textContent = e.joinDate||'—';
+  document.getElementById('profDept').textContent = e.dept||'—';
+  document.getElementById('profTrade').textContent = e.trade||'—';
+  document.getElementById('profExp').textContent = e.expYears?e.expYears+' yrs':'—';
+  document.getElementById('profContract').textContent = e.contract||'—';
+
+  document.getElementById('apprTableBody').innerHTML = (e.approvals||[]).map(a=>`
+    <tr>
+      <td><div class="appr-org">${a.org}</div></td>
+      <td>${a.status==='Yes'?'<span class="appr-yes">✓ Approved</span>':a.status==='No'?'<span class="appr-no">✗ Not Approved</span>':'<span class="appr-pending">⏳ Pending</span>'}</td>
+      <td>${a.jcc==='N/A'?'<span style="color:var(--t4);font-size:11px">N/A</span>':a.jcc==='Yes'?'<span class="appr-yes">Yes</span>':'<span class="appr-no">No</span>'}</td>
+      <td>${a.jccNo?`<span class="appr-num">${a.jccNo}</span> `:''}${a.apprNo?`<span class="appr-num">${a.apprNo}</span>`:a.jccNo?'':'—'}</td>
+      <td>${a.apprExp?`<span style="font-family:var(--font-m);font-size:11px;color:var(--t2)">${a.apprExp}</span>`:'—'}</td>
+      <td style="font-size:11px;color:var(--t3)">${a.remarks||'—'}</td>
+    </tr>`).join('');
+
+  const m = e.medical||{};
+  document.getElementById('medGrid').innerHTML = `
+    <div class="med-item"><div class="med-label">Blood Group</div><div class="med-val" style="color:var(--red);font-size:18px;font-family:var(--font-h)">${m.blood||'—'}</div></div>
+    <div class="med-item"><div class="med-label">Fitness Date</div><div class="med-val" style="font-family:var(--font-m);font-size:12px;color:var(--t2)">${m.fitDate||'—'}</div></div>
+    <div class="med-item"><div class="med-label">Medical Expiry</div><div class="med-val">${m.expiry?formatExpiry(m.expiry):'—'}</div></div>
+    <div class="med-item"><div class="med-label">OSHAD / Safety</div><div class="med-val ${m.oshad==='Valid'?'med-ok':m.oshad==='Expired'?'med-no':'med-na'}">${m.oshad||'—'}</div></div>
+    <div class="med-item"><div class="med-label">H2S Training</div><div class="med-val ${m.h2s==='Valid'?'med-ok':m.h2s==='Expired'?'med-no':'med-na'}">${m.h2s||'—'}</div></div>
+    <div class="med-item"><div class="med-label">First Aid</div><div class="med-val ${m.firstAid==='Valid'?'med-ok':m.firstAid==='Expired'?'med-no':'med-na'}">${m.firstAid||'—'}</div></div>
+    <div class="med-item"><div class="med-label">Confined Space</div><div class="med-val ${m.confined==='Certified'?'med-ok':m.confined==='Not Certified'?'med-no':'med-na'}">${m.confined||'—'}</div></div>
+    <div class="med-item"><div class="med-label">Remarks</div><div class="med-val med-na" style="font-size:12px">${m.remarks||'None'}</div></div>
+  `;
+
+  renderTechnicalTab(e);
+  renderOperationalTab(e);
+  switchTab('personal');
+  showPage('profile');
+}
+
+function renderTechnicalTab(e) {
+  const t = e.technical||{};
+  const fields = [
+    ['NACE/SSPC Level',t.nace],['BGAS Grade',t.bgas],['ISO 8504',t.iso8504],['Sa2.5',t.sa25],
+    ['NACE CIP Level',t.cip],['Airless Spray',t.airless],['DFT Gauge',t.dft],['Mix Ratio',t.mixRatio],
+    ['PPE Compliance',t.ppe],['MSDS Awareness',t.msds],['Env. Awareness',t.env],['Remarks',t.remarks]
+  ].filter(f=>f[1]);
+  if(!fields.length){
+    document.getElementById('techGrid').innerHTML = '<div class="no-data" style="grid-column:1/-1;">No technical data. Click Edit Technical to add.</div>';
+  } else {
+    document.getElementById('techGrid').innerHTML = fields.map(([l,v])=>`
+      <div class="tech-item"><div class="tech-label">${l}</div><div class="tech-val">${v||'—'}</div></div>`).join('');
+  }
+}
+
+function renderOperationalTab(e) {
+  const o = e.operational||{};
+  const fields = [
+    ['Daily Output',o.outputRate],['Productivity',o.productivity],['Attendance',o.attendance],
+    ['Shift Type',o.shift],['Area of Work',o.area],['Equipment Operated',o.equipment],
+    ['Scaffolding',o.scaffolding],['Working at Height',o.height],['Accommodation',o.accommodation],
+    ['Transport',o.transport],['Disciplinary',o.disciplinary],['Remarks',o.remarks]
+  ].filter(f=>f[1]);
+  if(!fields.length){
+    document.getElementById('operationalGrid').innerHTML = '<div class="no-data">No operational data. Click Edit Operational to add.</div>';
+  } else {
+    document.getElementById('operationalGrid').innerHTML = `<div class="tech-grid">${fields.map(([l,v])=>`
+      <div class="tech-item"><div class="tech-label">${l}</div><div class="tech-val">${v||'—'}</div></div>`).join('')}</div>`;
+  }
+}
+
+function formatExpiry(dateStr) {
+  if(!dateStr) return '—';
+  const days = (new Date(dateStr)-new Date())/86400000;
+  let cls='exp-ok';
+  if(days<0) cls='exp-bad';
+  else if(days<90) cls='exp-warn';
+  return `<span class="${cls}" style="font-family:var(--font-m);font-size:12px;">${dateStr}${days<90&&days>0?' ⚠':''}${days<0?' ✕':''}</span>`;
+}
+
+// ══════════════════════════════════════════
+//  EDIT PROFILE
+// ══════════════════════════════════════════
+function openEditProfile() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  document.getElementById('modalEmpTitle').textContent = 'Edit Employee Profile';
+  document.getElementById('fName').value=e.name||'';
+  document.getElementById('fEmpId').value=e.empId||'';
+  document.getElementById('fDOB').value=e.dob||'';
+  document.getElementById('fNat').value=e.nationality||'';
+  document.getElementById('fPhone').value=e.phone||'';
+  document.getElementById('fRole').value=e.role||'';
+  document.getElementById('fIqama').value=e.iqama||'';
+  document.getElementById('fIqExp').value=e.iqamaExp||'';
+  document.getElementById('fPassport').value=e.passport||'';
+  document.getElementById('fPassExp').value=e.passExp||'';
+  document.getElementById('fJoin').value=e.joinDate||'';
+  document.getElementById('fDept').value=e.dept||'';
+  document.getElementById('fTrade').value=e.trade||'';
+  document.getElementById('fExp').value=e.expYears||'';
+  document.getElementById('fContract').value=e.contract||'Permanent';
+  document.getElementById('fStatus').value=e.status||'Active';
+  document.getElementById('fSupervisor').value=e.supervisor||'';
+  const siteEl=document.getElementById('fSite');
+  siteEl.innerHTML='<option value="">Select PR…</option>'+Array.from({length:50},(_,i)=>`<option>PR-${String(i+1).padStart(2,'0')}</option>`).join('');
+  siteEl.value=e.site||'';
+  document.getElementById('fProject').value=e.project||'';
+  document.getElementById('mBlood').value=e.medical?.blood||'';
+  document.getElementById('mFitDate').value=e.medical?.fitDate||'';
+  document.getElementById('mExpiry').value=e.medical?.expiry||'';
+  document.getElementById('mOshad').value=e.medical?.oshad||'';
+  document.getElementById('mH2S').value=e.medical?.h2s||'';
+  document.getElementById('mFirstAid').value=e.medical?.firstAid||'';
+  document.getElementById('mConfined').value=e.medical?.confined||'';
+  document.getElementById('mRemarks').value=e.medical?.remarks||'';
+
+  // Build approval rows pre-filled
+  document.getElementById('apprRows').innerHTML = ORGS.map(org=>{
+    const a = (e.approvals||[]).find(x=>x.org===org)||{};
+    const key=org.replace(/\s/g,'_');
+    return `<div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">${org}</div>
+        <select class="form-inp" id="aStatus_${key}" style="padding-left:10px;">
+          <option value="">—</option><option${a.status==='Yes'?' selected':''}>Yes</option><option${a.status==='No'?' selected':''}>No</option><option${a.status==='Pending'?' selected':''}>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_${key}" style="padding-left:10px;">
+          <option value="">—</option><option${a.jcc==='Yes'?' selected':''}>Yes</option><option${a.jcc==='No'?' selected':''}>No</option><option${a.jcc==='N/A'?' selected':''}>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_${key}" placeholder="JCC No." value="${a.jccNo||''}">
+          <input class="form-inp" id="aApprNo_${key}" placeholder="Approval No." value="${a.apprNo||''}">
+          <input class="form-inp" type="date" id="aExp_${key}" value="${a.apprExp||''}">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div>`;
+  }).join('');
+
+  // Store editing ID
+  document.getElementById('modalEmployee').dataset.editId = currentProfileId;
+  openModal('modalEmployee');
+}
+
+function openEditTechnical() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  const t = e.technical||{};
+  document.getElementById('techNACE').value=t.nace||'';
+  document.getElementById('techBGAS').value=t.bgas||'';
+  document.getElementById('techISO8504').value=t.iso8504||'';
+  document.getElementById('techSa25').value=t.sa25||'';
+  document.getElementById('techCIP').value=t.cip||'';
+  document.getElementById('techAirless').value=t.airless||'';
+  document.getElementById('techDFT').value=t.dft||'';
+  document.getElementById('techMixRatio').value=t.mixRatio||'';
+  document.getElementById('techPPE').value=t.ppe||'';
+  document.getElementById('techMSDS').value=t.msds||'';
+  document.getElementById('techEnv').value=t.env||'';
+  document.getElementById('techRemarks').value=t.remarks||'';
+  openModal('modalTechnical');
+}
+
+function saveTechnical() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  e.technical = {
+    nace:document.getElementById('techNACE').value,bgas:document.getElementById('techBGAS').value,
+    iso8504:document.getElementById('techISO8504').value,sa25:document.getElementById('techSa25').value,
+    cip:document.getElementById('techCIP').value,airless:document.getElementById('techAirless').value,
+    dft:document.getElementById('techDFT').value,mixRatio:document.getElementById('techMixRatio').value,
+    ppe:document.getElementById('techPPE').value,msds:document.getElementById('techMSDS').value,
+    env:document.getElementById('techEnv').value,remarks:document.getElementById('techRemarks').value
+  };
+  closeModal('modalTechnical');
+  renderTechnicalTab(e);
+}
+
+function openEditOperational() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  const o = e.operational||{};
+  document.getElementById('opOutputRate').value=o.outputRate||'';
+  document.getElementById('opProductivity').value=o.productivity||'';
+  document.getElementById('opAttendance').value=o.attendance||'';
+  document.getElementById('opShift').value=o.shift||'';
+  document.getElementById('opArea').value=o.area||'';
+  document.getElementById('opEquipment').value=o.equipment||'';
+  document.getElementById('opScaffolding').value=o.scaffolding||'';
+  document.getElementById('opHeight').value=o.height||'';
+  document.getElementById('opAccommodation').value=o.accommodation||'';
+  document.getElementById('opTransport').value=o.transport||'';
+  document.getElementById('opDisciplinary').value=o.disciplinary||'';
+  document.getElementById('opRemarks').value=o.remarks||'';
+  openModal('modalOperational');
+}
+
+function saveOperational() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  e.operational = {
+    outputRate:document.getElementById('opOutputRate').value,productivity:document.getElementById('opProductivity').value,
+    attendance:document.getElementById('opAttendance').value,shift:document.getElementById('opShift').value,
+    area:document.getElementById('opArea').value,equipment:document.getElementById('opEquipment').value,
+    scaffolding:document.getElementById('opScaffolding').value,height:document.getElementById('opHeight').value,
+    accommodation:document.getElementById('opAccommodation').value,transport:document.getElementById('opTransport').value,
+    disciplinary:document.getElementById('opDisciplinary').value,remarks:document.getElementById('opRemarks').value
+  };
+  closeModal('modalOperational');
+  renderOperationalTab(e);
+}
+
+// ══════════════════════════════════════════
+//  PROJECT VIEW
+// ══════════════════════════════════════════
+function openProject(id) {
+  const proj = projects.find(p=>p.id===id);
+  if(!proj) return;
+  currentProjectId = id;
+  const crew = employees.filter(e=>e.project===id);
+  const cls = statusClass(proj.status);
+  const pct = proj.progress?proj.progress.percent:0;
+
+  document.getElementById('projDetailHeader').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="pdh-code">${proj.code}</div>
+        <div class="pdh-name">${proj.name} &nbsp;·&nbsp; <strong>${proj.client}</strong> &nbsp;·&nbsp; ${proj.location}</div>
+        ${proj.scope?`<div style="font-size:12px;color:var(--t3);margin-top:4px;">📋 ${proj.scope}</div>`:''}
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+          <span class="proj-status ${cls}" style="font-size:12px;padding:4px 12px;">${proj.status}</span>
+          ${proj.startDate?`<span style="font-family:var(--font-m);font-size:11px;color:var(--t3);">📅 ${proj.startDate} → ${proj.endDate||'TBD'}</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <div class="pdh-right">
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">${crew.length}</div>
+            <div class="pdh-stat-l">Crew</div>
+          </div>
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">${crew.filter(e=>e.status==='Active').length}</div>
+            <div class="pdh-stat-l">Active</div>
+          </div>
+          <div class="pdh-stat" style="text-align:center;">
+            <div class="pdh-stat-v">${pct}%</div>
+            <div class="pdh-stat-l">Complete</div>
+          </div>
+        </div>
+        <button class="section-edit-btn" style="margin-left:0;" onclick="openEditProject('${proj.id}')">✏ Edit Project</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('projEmpCount').textContent = crew.length+' members';
+  document.getElementById('projEmpBody').innerHTML = crew.length?crew.map((e,i)=>{
+    const initials = e.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+    return `<tr onclick="openProfile('${e.id}')">
+      <td><span style="font-family:var(--font-m);font-size:11px;color:var(--t3)">${String(i+1).padStart(2,'0')}</span></td>
+      <td><div class="emp-name"><div class="emp-avatar">${initials}</div>${e.name}</div></td>
+      <td><span class="emp-iqama">${e.iqama}</span></td>
+      <td><span style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${e.empId}</span></td>
+      <td><span class="role-badge role-${e.role.toLowerCase()}">${e.role}</span></td>
+      <td><span class="site-tag">${e.site||'—'}</span></td>
+      <td style="font-size:12px;color:var(--t2)">${e.supervisor||'—'}</td>
+      <td><div class="${e.status==='Active'?'status-active':'status-inactive'}">${e.status||'Active'}</div></td>
+      <td style="display:flex;gap:5px;">
+        <button class="link-btn" onclick="event.stopPropagation();openProfile('${e.id}')">VIEW →</button>
+        <button class="btn-icon danger" style="padding:3px 8px;font-size:10px;" onclick="event.stopPropagation();removeCrewMember('${e.id}')">✕ Remove</button>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9" class="no-data">No crew members assigned. Click Add to Crew.</td></tr>';
+
+  renderProgressTab(proj);
+  renderSummaryTab(proj);
+
+  document.getElementById('navProject').style.display='';
+  switchProjTab('crew');
+  showPage('project');
+}
+
+function renderProgressTab(proj) {
+  const p = proj.progress;
+  if(!p || p.percent===undefined){
+    document.getElementById('progressContent').innerHTML = '<div class="no-data">No progress data. Click Update Progress to add.</div>';
+    return;
+  }
+  document.getElementById('progressContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      ${[['Overall Progress',p.percent],['Blasting',p.blasting],['Painting',p.painting],['QC Inspection',p.qc]].map(([l,v])=>`
+        <div class="info-item" style="padding:16px;">
+          <div class="info-label" style="margin-bottom:8px;">${l}</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-m);font-size:12px;color:var(--t2)">${v||0}% complete</span>
+            <span class="progress-label">${v||0}%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${v||0}%"></div></div>
+        </div>`).join('')}
+    </div>
+    ${p.remarks?`<div style="margin-top:12px;padding:12px;background:var(--bg-3);border-radius:8px;border:1px solid var(--border);">
+      <div class="info-label" style="margin-bottom:4px;">PROGRESS REMARKS</div>
+      <div style="font-size:13px;color:var(--t1);">${p.remarks}</div>
+    </div>`:''}
+  `;
+}
+
+function renderSummaryTab(proj) {
+  if(proj.status!=='Finished'||!proj.summary){
+    document.getElementById('summaryContent').innerHTML = proj.status==='Finished'
+      ? '<div class="no-data">Click Edit Summary to add completion data.</div>'
+      : '<div class="no-data">Project not yet finished. Set status to Finished to enable summary.</div>';
+    document.getElementById('projSummaryTab').style.opacity = proj.status==='Finished'?'1':'0.5';
+    return;
+  }
+  const s = proj.summary;
+  document.getElementById('projSummaryTab').style.opacity='1';
+  document.getElementById('summaryContent').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="summary-section">
+        <div class="summary-title">🧰 Consumables Used</div>
+        <table class="consumable-table">
+          <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
+          <tbody>
+            <tr><td>Abrasive / Grit</td><td>${s.abrasive||0} Tons</td></tr>
+            <tr><td>Total Area Blasted</td><td>${(s.areaBlasted||0).toLocaleString()} m²</td></tr>
+            <tr><td>Total Area Painted</td><td>${(s.areaPainted||0).toLocaleString()} m²</td></tr>
+            ${s.consRemarks?`<tr><td style="color:var(--t3);">Remarks</td><td style="color:var(--t2);">${s.consRemarks}</td></tr>`:''}
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">🎨 Paint Used</div>
+        <table class="consumable-table">
+          <thead><tr><th>Coat</th><th>Quantity</th></tr></thead>
+          <tbody>
+            <tr><td>Primer Coat</td><td>${s.primer||0} L</td></tr>
+            <tr><td>Intermediate Coat</td><td>${s.intermediate||0} L</td></tr>
+            <tr><td>Top Coat</td><td>${s.topCoat||0} L</td></tr>
+            <tr><td style="font-weight:600;">Total Paint</td><td style="font-weight:600;">${((s.primer||0)+(s.intermediate||0)+(s.topCoat||0)).toLocaleString()} L</td></tr>
+            ${s.paintSpec?`<tr><td style="color:var(--t3);">Paint System</td><td style="color:var(--t2);">${s.paintSpec}</td></tr>`:''}
+          </tbody>
+        </table>
+      </div>
+      ${s.docs?`<div class="summary-section">
+        <div class="summary-title">📁 Documents Attached</div>
+        ${s.docs.split('\n').filter(d=>d.trim()).map(d=>`<div class="doc-row">
+          <div class="doc-name">📄 ${d}</div>
+          <span class="tag" style="background:rgba(22,163,74,.08);color:var(--green);border:1px solid rgba(22,163,74,.2);">On File</span>
+        </div>`).join('')}
+      </div>`:''}
+      ${s.finalRemarks?`<div class="summary-section">
+        <div class="summary-title">📝 Final Remarks</div>
+        <p style="font-size:13px;color:var(--t1);line-height:1.6;">${s.finalRemarks}</p>
+      </div>`:''}
+    </div>
+  `;
+}
+
+function removeCrewMember(empId) {
+  if(!confirm('Remove this crew member from the project?')) return;
+  const e = employees.find(x=>x.id===empId);
+  if(e){e.project='';e.site='';e.supervisor='';}
+  openProject(currentProjectId);
+}
+
+// ══════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='modalEmployee') delete document.getElementById(id).dataset.editId;
+}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+function openAddEmployee() {
+  document.getElementById('modalEmpTitle').textContent = 'Add New Employee';
+  delete document.getElementById('modalEmployee').dataset.editId;
+  ['fName','fEmpId','fDOB','fNat','fPhone','fIqama','fIqExp','fPassport','fPassExp','fJoin','fDept','fTrade','fExp','fSupervisor','mBlood','mFitDate','mExpiry','mRemarks'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['fRole','fContract','fProject','fSite','fStatus','mOshad','mH2S','mFirstAid','mConfined'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0;});
+  document.getElementById('fSite').innerHTML='<option value="">Select PR…</option>'+Array.from({length:50},(_,i)=>`<option>PR-${String(i+1).padStart(2,'0')}</option>`).join('');
+  document.getElementById('apprRows').innerHTML = ORGS.map(org=>`
+    <div class="appr-row-form">
+      <div><div class="form-label" style="margin-bottom:3px">${org}</div>
+        <select class="form-inp" id="aStatus_${org.replace(/\s/g,'_')}" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option>No</option><option>Pending</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">JCC</div>
+        <select class="form-inp" id="aJCC_${org.replace(/\s/g,'_')}" style="padding-left:10px;">
+          <option value="">—</option><option>Yes</option><option>No</option><option>N/A</option>
+        </select></div>
+      <div><div class="form-label" style="margin-bottom:3px">Approval / JCC No. &amp; Expiry</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+          <input class="form-inp" id="aJCCNo_${org.replace(/\s/g,'_')}" placeholder="JCC No.">
+          <input class="form-inp" id="aApprNo_${org.replace(/\s/g,'_')}" placeholder="Approval No.">
+          <input class="form-inp" type="date" id="aExp_${org.replace(/\s/g,'_')}">
+        </div></div>
+    </div><div style="height:1px;background:var(--border);margin:4px 0;grid-column:1/-1"></div>`).join('');
+  openModal('modalEmployee');
+}
+
+function saveEmployee() {
+  const name = document.getElementById('fName').value.trim();
+  const iqama = document.getElementById('fIqama').value.trim();
+  const role = document.getElementById('fRole').value;
+  const empId = document.getElementById('fEmpId').value.trim();
+  if(!name||!iqama||!role||!empId){alert('Please fill: Name, Employee ID, Iqama, Role.');return;}
+
+  const approvals = ORGS.map(org=>{
+    const key=org.replace(/\s/g,'_');
+    return {org,status:document.getElementById('aStatus_'+key)?.value||'No',jcc:document.getElementById('aJCC_'+key)?.value||'No',jccNo:document.getElementById('aJCCNo_'+key)?.value||'',apprNo:document.getElementById('aApprNo_'+key)?.value||'',apprExp:document.getElementById('aExp_'+key)?.value||'',remarks:''};
+  });
+
+  const data = {
+    name,empId,role,iqama,
+    iqamaExp:document.getElementById('fIqExp').value,passport:document.getElementById('fPassport').value,
+    passExp:document.getElementById('fPassExp').value,dob:document.getElementById('fDOB').value,
+    nationality:document.getElementById('fNat').value,phone:document.getElementById('fPhone').value,
+    joinDate:document.getElementById('fJoin').value,dept:document.getElementById('fDept').value,
+    trade:document.getElementById('fTrade').value,expYears:document.getElementById('fExp').value,
+    contract:document.getElementById('fContract').value,project:document.getElementById('fProject').value,
+    site:document.getElementById('fSite').value,supervisor:document.getElementById('fSupervisor').value,
+    status:document.getElementById('fStatus').value||'Active',approvals,
+    medical:{blood:document.getElementById('mBlood').value,fitDate:document.getElementById('mFitDate').value,expiry:document.getElementById('mExpiry').value,oshad:document.getElementById('mOshad').value,h2s:document.getElementById('mH2S').value,firstAid:document.getElementById('mFirstAid').value,confined:document.getElementById('mConfined').value,remarks:document.getElementById('mRemarks').value}
+  };
+
+  const editId = document.getElementById('modalEmployee').dataset.editId;
+  if(editId) {
+    const idx = employees.findIndex(x=>x.id===editId);
+    if(idx>-1){
+      employees[idx] = {...employees[idx],...data};
+      closeModal('modalEmployee');
+      openProfile(editId);
+      return;
+    }
+  }
+  employees.push({id:'e'+Date.now(),...data,technical:{},operational:{}});
+  closeModal('modalEmployee');
+  renderDashboard();
+}
+
+function openAddProject() {
+  document.getElementById('modalProjTitle').textContent = 'Add Project Code';
+  document.getElementById('saveProjBtn').onclick = saveProject;
+  ['pCode','pName','pClient','pLocation','pScope','pStartDate','pEndDate'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pStatus').selectedIndex=0;
+  delete document.getElementById('modalProject').dataset.editId;
+  openModal('modalProject');
+}
+
+function openEditProject(id) {
+  const p = projects.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('modalProjTitle').textContent = 'Edit Project';
+  document.getElementById('pCode').value=p.code||'';
+  document.getElementById('pName').value=p.name||'';
+  document.getElementById('pClient').value=p.client||'';
+  document.getElementById('pLocation').value=p.location||'';
+  document.getElementById('pScope').value=p.scope||'';
+  document.getElementById('pStartDate').value=p.startDate||'';
+  document.getElementById('pEndDate').value=p.endDate||'';
+  document.getElementById('pStatus').value=p.status||'Active';
+  document.getElementById('modalProject').dataset.editId=id;
+  document.getElementById('saveProjBtn').onclick = saveProject;
+  openModal('modalProject');
+}
+
+function saveProject() {
+  const code=document.getElementById('pCode').value.trim();
+  const name=document.getElementById('pName').value.trim();
+  if(!code||!name){alert('Project Code and Name are required.');return;}
+  const data = {code,name,client:document.getElementById('pClient').value,location:document.getElementById('pLocation').value,status:document.getElementById('pStatus').value,scope:document.getElementById('pScope').value,startDate:document.getElementById('pStartDate').value,endDate:document.getElementById('pEndDate').value};
+  const editId = document.getElementById('modalProject').dataset.editId;
+  if(editId){
+    const idx=projects.findIndex(x=>x.id===editId);
+    if(idx>-1){projects[idx]={...projects[idx],...data};}
+    closeModal('modalProject');
+    openProject(editId);
+  } else {
+    projects.push({id:'p'+Date.now(),...data,progress:{percent:0,blasting:0,painting:0,qc:0,remarks:''},summary:null});
+    closeModal('modalProject');
+    renderDashboard();
+  }
+}
+
+function openEditProgress() {
+  const proj = projects.find(p=>p.id===currentProjectId);
+  if(!proj) return;
+  const pr = proj.progress||{};
+  document.getElementById('progPercent').value=pr.percent||0;
+  document.getElementById('progBlasting').value=pr.blasting||0;
+  document.getElementById('progPainting').value=pr.painting||0;
+  document.getElementById('progQC').value=pr.qc||0;
+  document.getElementById('progRemarks').value=pr.remarks||'';
+  document.getElementById('progPreview').textContent=(pr.percent||0)+'%';
+  document.getElementById('progBarPreview').style.width=(pr.percent||0)+'%';
+  document.getElementById('progPercent').oninput = function(){
+    document.getElementById('progPreview').textContent=this.value+'%';
+    document.getElementById('progBarPreview').style.width=this.value+'%';
+  };
+  openModal('modalProgress');
+}
+
+function saveProgress() {
+  const proj = projects.find(p=>p.id===currentProjectId);
+  if(!proj) return;
+  proj.progress = {
+    percent:parseInt(document.getElementById('progPercent').value)||0,
+    blasting:parseInt(document.getElementById('progBlasting').value)||0,
+    painting:parseInt(document.getElementById('progPainting').value)||0,
+    qc:parseInt(document.getElementById('progQC').value)||0,
+    remarks:document.getElementById('progRemarks').value
+  };
+  closeModal('modalProgress');
+  renderProgressTab(proj);
+  document.getElementById('projDetailHeader').innerHTML='';
+  openProject(currentProjectId);
+}
+
+function openEditSummary() {
+  const proj = projects.find(p=>p.id===currentProjectId);
+  if(!proj) return;
+  if(proj.status!=='Finished'){alert('Set project status to Finished before adding a summary.');return;}
+  const s = proj.summary||{};
+  document.getElementById('sumAbrasive').value=s.abrasive||'';
+  document.getElementById('sumAreaBlasted').value=s.areaBlasted||'';
+  document.getElementById('sumAreaPainted').value=s.areaPainted||'';
+  document.getElementById('sumConsRemarks').value=s.consRemarks||'';
+  document.getElementById('sumPrimer').value=s.primer||'';
+  document.getElementById('sumIntermediate').value=s.intermediate||'';
+  document.getElementById('sumTopCoat').value=s.topCoat||'';
+  document.getElementById('sumPaintSpec').value=s.paintSpec||'';
+  document.getElementById('sumDocs').value=s.docs||'';
+  document.getElementById('sumFinalRemarks').value=s.finalRemarks||'';
+  openModal('modalSummary');
+}
+
+function saveSummary() {
+  const proj = projects.find(p=>p.id===currentProjectId);
+  if(!proj) return;
+  proj.summary = {
+    abrasive:parseFloat(document.getElementById('sumAbrasive').value)||0,
+    areaBlasted:parseInt(document.getElementById('sumAreaBlasted').value)||0,
+    areaPainted:parseInt(document.getElementById('sumAreaPainted').value)||0,
+    consRemarks:document.getElementById('sumConsRemarks').value,
+    primer:parseInt(document.getElementById('sumPrimer').value)||0,
+    intermediate:parseInt(document.getElementById('sumIntermediate').value)||0,
+    topCoat:parseInt(document.getElementById('sumTopCoat').value)||0,
+    paintSpec:document.getElementById('sumPaintSpec').value,
+    docs:document.getElementById('sumDocs').value,
+    finalRemarks:document.getElementById('sumFinalRemarks').value
+  };
+  closeModal('modalSummary');
+  renderSummaryTab(proj);
+}
+
+function openAddCrewMember() {
+  const proj = projects.find(p=>p.id===currentProjectId);
+  if(!proj) return;
+  const available = employees.filter(e=>!e.project||e.project!==currentProjectId);
+  document.getElementById('crewEmpSelect').innerHTML = '<option value="">Select employee…</option>'+available.map(e=>`<option value="${e.id}">${e.name} (${e.role})</option>`).join('');
+  const siteEl=document.getElementById('crewSite');
+  siteEl.innerHTML='<option value="">Select PR…</option>'+Array.from({length:50},(_,i)=>`<option>PR-${String(i+1).padStart(2,'0')}</option>`).join('');
+  document.getElementById('crewSupervisor').value='';
+  openModal('modalAddCrew');
+}
+
+function saveCrewMember() {
+  const empId = document.getElementById('crewEmpSelect').value;
+  if(!empId){alert('Please select an employee.');return;}
+  const e = employees.find(x=>x.id===empId);
+  if(e){
+    e.project=currentProjectId;
+    e.site=document.getElementById('crewSite').value;
+    e.supervisor=document.getElementById('crewSupervisor').value;
+  }
+  closeModal('modalAddCrew');
+  openProject(currentProjectId);
+}
+
+// ══════════════════════════════════════════
+//  PDF EXPORT
+// ══════════════════════════════════════════
+function exportProfilePDF() {
+  const e = employees.find(x=>x.id===currentProfileId);
+  if(!e) return;
+  const proj = projects.find(p=>p.id===e.project);
+  const m = e.medical||{};
+  const t = e.technical||{};
+  const o = e.operational||{};
+  const approvalsHTML = (e.approvals||[]).map(a=>`
+    <tr>
+      <td>${a.org}</td>
+      <td>${a.status==='Yes'?'✓ Approved':a.status==='No'?'✗ Not Approved':'⏳ Pending'}</td>
+      <td>${a.jcc||'—'}</td>
+      <td>${a.jccNo?a.jccNo+' ':''} ${a.apprNo||''}</td>
+      <td>${a.apprExp||'—'}</td>
+    </tr>`).join('');
+
+  const win = window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>${e.name} — Employee Profile</title>
+  <style>
+    body{font-family:'Exo 2',sans-serif;background:#fff;color:#1A2332;margin:0;padding:0;}
+    @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap');
+    .hdr{background:#1A2332;color:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #C0111F;}
+    .hdr h1{font-family:'Rajdhani',sans-serif;font-size:18px;letter-spacing:2px;text-transform:uppercase;}
+    .hdr p{font-size:10px;color:#8A9BBF;margin-top:2px;}
+    .body{padding:24px 30px;}
+    .profile-top{display:flex;gap:20px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #D1DCE8;}
+    .avatar{width:90px;height:90px;background:linear-gradient(135deg,#8B0D16,#4A5568);border-radius:8px;border:3px solid #C0111F;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;flex-shrink:0;font-family:'Rajdhani',sans-serif;}
+    .name{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:1px;}
+    .role-badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;background:rgba(192,17,31,.08);color:#8B0D16;border:1px solid rgba(192,17,31,.2);margin-top:4px;}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+    .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+    .info-box{background:#F0F4F8;border:1px solid #D1DCE8;border-radius:6px;padding:10px 12px;}
+    .lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#7E8FA6;margin-bottom:3px;}
+    .val{font-size:12px;font-weight:600;}
+    h2{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#1A2332;border-bottom:2px solid #C0111F;padding-bottom:5px;margin:18px 0 10px;}
+    table{width:100%;border-collapse:collapse;font-size:11px;}
+    th{background:#F0F4F8;padding:7px 10px;border-bottom:1px solid #D1DCE8;text-align:left;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#7E8FA6;}
+    td{padding:7px 10px;border-bottom:1px solid #E8EFF6;}
+    .footer{background:#F0F4F8;border-top:1px solid #D1DCE8;padding:12px 30px;font-size:10px;color:#7E8FA6;display:flex;justify-content:space-between;margin-top:20px;}
+    @media print{body{margin:0;}@page{margin:1cm;}}
+  </style></head><body>
+  <div class="hdr">
+    <div>
+      <h1>Teuber Industrial Coating Services</h1>
+      <p>Employee Management System &nbsp;|&nbsp; Employee Profile</p>
+    </div>
+    <div style="text-align:right;font-size:11px;color:#8A9BBF;">
+      <div>Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</div>
+      <div>CONFIDENTIAL</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="profile-top">
+      <div class="avatar">${e.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div>
+        <div class="name">${e.name}</div>
+        <div class="role-badge">${e.role}</div>
+        <div style="margin-top:8px;font-size:12px;color:#4A5568;">Employee ID: <strong>${e.empId}</strong> &nbsp;|&nbsp; Status: <strong style="color:${e.status==='Active'?'#16A34A':'#7E8FA6'}">${e.status||'Active'}</strong></div>
+        <div style="font-size:11px;color:#7E8FA6;margin-top:3px;">Assigned: ${proj?proj.code:'Unassigned'} &nbsp;|&nbsp; Site: ${e.site||'—'} &nbsp;|&nbsp; Supervisor: ${e.supervisor||'—'}</div>
+      </div>
+    </div>
+
+    <h2>Personal &amp; Employment</h2>
+    <div class="grid">
+      <div class="info-box"><div class="lbl">Date of Birth</div><div class="val">${e.dob||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Nationality</div><div class="val">${e.nationality||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Contact</div><div class="val">${e.phone||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Join Date</div><div class="val">${e.joinDate||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Department</div><div class="val">${e.dept||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Trade</div><div class="val">${e.trade||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Experience</div><div class="val">${e.expYears?e.expYears+' yrs':'—'}</div></div>
+      <div class="info-box"><div class="lbl">Contract</div><div class="val">${e.contract||'—'}</div></div>
+    </div>
+
+    <h2>Iqama &amp; Documents</h2>
+    <div class="grid">
+      <div class="info-box"><div class="lbl">Iqama No.</div><div class="val">${e.iqama||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Iqama Expiry</div><div class="val">${e.iqamaExp||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Passport No.</div><div class="val">${e.passport||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Passport Expiry</div><div class="val">${e.passExp||'—'}</div></div>
+    </div>
+
+    <h2>Client Approvals</h2>
+    <table>
+      <thead><tr><th>Organization</th><th>Status</th><th>JCC</th><th>Numbers</th><th>Expiry</th></tr></thead>
+      <tbody>${approvalsHTML}</tbody>
+    </table>
+
+    <h2>Site Medical</h2>
+    <div class="grid">
+      <div class="info-box"><div class="lbl">Blood Group</div><div class="val" style="color:#C0111F;font-size:16px;">${m.blood||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Fitness Date</div><div class="val">${m.fitDate||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Medical Expiry</div><div class="val">${m.expiry||'—'}</div></div>
+      <div class="info-box"><div class="lbl">OSHAD</div><div class="val" style="color:${m.oshad==='Valid'?'#16A34A':'#C0111F'}">${m.oshad||'—'}</div></div>
+      <div class="info-box"><div class="lbl">H2S</div><div class="val" style="color:${m.h2s==='Valid'?'#16A34A':'#7E8FA6'}">${m.h2s||'—'}</div></div>
+      <div class="info-box"><div class="lbl">First Aid</div><div class="val" style="color:${m.firstAid==='Valid'?'#16A34A':'#7E8FA6'}">${m.firstAid||'—'}</div></div>
+      <div class="info-box"><div class="lbl">Confined Space</div><div class="val" style="color:${m.confined==='Certified'?'#16A34A':'#7E8FA6'}">${m.confined||'—'}</div></div>
+      ${m.remarks?`<div class="info-box"><div class="lbl">Medical Remarks</div><div class="val">${m.remarks}</div></div>`:''}
+    </div>
+
+    ${Object.values(t).some(v=>v)?`<h2>Technical Details</h2>
+    <div class="grid">
+      ${t.nace?`<div class="info-box"><div class="lbl">NACE/SSPC</div><div class="val">${t.nace}</div></div>`:''}
+      ${t.bgas?`<div class="info-box"><div class="lbl">BGAS Grade</div><div class="val">${t.bgas}</div></div>`:''}
+      ${t.cip?`<div class="info-box"><div class="lbl">NACE CIP</div><div class="val">${t.cip}</div></div>`:''}
+      ${t.airless?`<div class="info-box"><div class="lbl">Airless Spray</div><div class="val">${t.airless}</div></div>`:''}
+      ${t.dft?`<div class="info-box"><div class="lbl">DFT Gauge</div><div class="val">${t.dft}</div></div>`:''}
+      ${t.ppe?`<div class="info-box"><div class="lbl">PPE Compliance</div><div class="val">${t.ppe}</div></div>`:''}
+    </div>`:''}
+
+    ${Object.values(o).some(v=>v)?`<h2>Operational Details</h2>
+    <div class="grid">
+      ${o.productivity?`<div class="info-box"><div class="lbl">Productivity</div><div class="val">${o.productivity}</div></div>`:''}
+      ${o.attendance?`<div class="info-box"><div class="lbl">Attendance</div><div class="val">${o.attendance}</div></div>`:''}
+      ${o.shift?`<div class="info-box"><div class="lbl">Shift</div><div class="val">${o.shift}</div></div>`:''}
+      ${o.area?`<div class="info-box"><div class="lbl">Area of Work</div><div class="val">${o.area}</div></div>`:''}
+      ${o.outputRate?`<div class="info-box"><div class="lbl">Output Rate</div><div class="val">${o.outputRate}</div></div>`:''}
+      ${o.disciplinary?`<div class="info-box"><div class="lbl">Disciplinary</div><div class="val">${o.disciplinary}</div></div>`:''}
+    </div>`:''}
+  </div>
+  <div class="footer">
+    <span>Teuber Industrial Coating Services — EMS v3.0</span>
+    <span>Generated ${new Date().toLocaleString()} — CONFIDENTIAL</span>
+  </div>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+renderDashboard();
+</script>
+
+
+</body></html>
